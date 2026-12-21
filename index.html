@@ -154,6 +154,16 @@ details.sugg{margin-top:10px}details.sugg summary{color:var(--mut);font-size:13.
 nav button{position:relative}
 .navbadge{position:absolute;top:2px;right:calc(50% - 20px);background:var(--red);color:#fff;border-radius:99px;min-width:17px;height:17px;line-height:17px;font-size:11px;font-weight:900;padding:0 4px}
 @media(max-width:640px){nav{gap:2px;padding:8px 5px 2px}nav button{font-size:10.5px;padding:7px 0}nav button svg{width:17px;height:17px}}
+
+.gridlist{margin-top:8px}.gridrow{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:8px;flex-wrap:wrap}
+.gridrow.me{background:rgba(225,6,0,.14);outline:1px solid rgba(225,6,0,.45)}
+.gridrow b{min-width:170px}.gridrow span:last-child{color:var(--mut,#9fb0c3)}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding:4px}
+.msg{max-width:88%;padding:10px 12px;border-radius:14px;line-height:1.45}
+.msg.me{align-self:flex-end;background:#e10600;color:#fff;border-bottom-right-radius:4px}
+.msg.agent{align-self:flex-start;background:#1e242e;border:1px solid #2b3442;border-bottom-left-radius:4px}
+.msg .sub{opacity:.75;font-size:12px;margin-bottom:3px}
+.quote{border-left:3px solid #e10600;padding:6px 10px;margin:8px 0;background:rgba(255,255,255,.03)}
 </style></head><body>
 <header><div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="sousa98">SOUSA <b>98</b></div>
@@ -172,6 +182,149 @@ function realCal(season){if(REAL_CAL[season])return REAL_CAL[season].map(c=>({na
 function calForSeason(season,edits){const e=edits&&edits[season];return e?JSON.parse(JSON.stringify(e)):realCal(season)}
 function seasonForDate(d){const y=+String(d||"2010").slice(0,4);return y<=2010?2011:y}
 function calKey(season,name){return season+"|"+name}
+
+/* Parrillas y acontecimientos reales por temporada (fuentes: API abierta Jolpica/Ergast y Wikipedia).
+   Sousa ocupa un asiento de su equipo desplazando a un piloto real; el resto sigue la vida real. */
+const REAL_GRID={
+2011:[["Red Bull Racing","Sebastian Vettel","Mark Webber"],["Vodafone McLaren Mercedes","Lewis Hamilton","Jenson Button"],["Scuderia Ferrari","Fernando Alonso","Felipe Massa"],["Mercedes GP Petronas","Michael Schumacher","Nico Rosberg"],["Lotus Renault GP","Nick Heidfeld","Vitaly Petrov"],["AT&T Williams","Rubens Barrichello","Pastor Maldonado"],["Force India F1 Team","Adrian Sutil","Paul di Resta"],["Sauber F1 Team","Kamui Kobayashi","Sergio Pérez"],["Scuderia Toro Rosso","Sébastien Buemi","Jaime Alguersuari"],["Team Lotus","Heikki Kovalainen","Jarno Trulli"],["HRT Formula 1 Team","Narain Karthikeyan","Vitantonio Liuzzi"],["Marussia Virgin Racing","Timo Glock","Jérôme d'Ambrosio"]],
+2012:[["Red Bull Racing","Sebastian Vettel","Mark Webber"],["Vodafone McLaren Mercedes","Jenson Button","Lewis Hamilton"],["Scuderia Ferrari","Fernando Alonso","Felipe Massa"],["Mercedes AMG Petronas","Michael Schumacher","Nico Rosberg"],["Lotus F1 Team","Kimi Räikkönen","Romain Grosjean"],["Force India F1 Team","Paul di Resta","Nico Hülkenberg"],["Sauber F1 Team","Kamui Kobayashi","Sergio Pérez"],["Scuderia Toro Rosso","Daniel Ricciardo","Jean-Éric Vergne"],["Williams F1 Team","Pastor Maldonado","Bruno Senna"],["Caterham F1 Team","Heikki Kovalainen","Vitaly Petrov"],["HRT Formula 1 Team","Pedro de la Rosa","Narain Karthikeyan"],["Marussia F1 Team","Timo Glock","Charles Pic"]],
+2013:[["Red Bull Racing","Sebastian Vettel","Mark Webber"],["Scuderia Ferrari","Fernando Alonso","Felipe Massa"],["Vodafone McLaren Mercedes","Jenson Button","Sergio Pérez"],["Lotus F1 Team","Kimi Räikkönen","Romain Grosjean"],["Mercedes AMG Petronas","Nico Rosberg","Lewis Hamilton"],["Sauber F1 Team","Nico Hülkenberg","Esteban Gutiérrez"],["Force India F1 Team","Paul di Resta","Adrian Sutil"],["Williams F1 Team","Pastor Maldonado","Valtteri Bottas"],["Scuderia Toro Rosso","Jean-Éric Vergne","Daniel Ricciardo"],["Caterham F1 Team","Charles Pic","Giedo van der Garde"],["Marussia F1 Team","Jules Bianchi","Max Chilton"]],
+2014:[["Red Bull Racing","Sebastian Vettel","Daniel Ricciardo"],["Mercedes AMG Petronas","Nico Rosberg","Lewis Hamilton"],["Scuderia Ferrari","Fernando Alonso","Kimi Räikkönen"],["Lotus F1 Team","Romain Grosjean","Pastor Maldonado"],["McLaren Mercedes","Jenson Button","Kevin Magnussen"],["Force India F1 Team","Nico Hülkenberg","Sergio Pérez"],["Sauber F1 Team","Adrian Sutil","Esteban Gutiérrez"],["Scuderia Toro Rosso","Jean-Éric Vergne","Daniil Kvyat"],["Williams Martini Racing","Felipe Massa","Valtteri Bottas"],["Marussia F1 Team","Jules Bianchi","Max Chilton"],["Caterham F1 Team","Kamui Kobayashi","Marcus Ericsson"]],
+2015:[["Mercedes AMG Petronas","Lewis Hamilton","Nico Rosberg"],["Red Bull Racing","Daniel Ricciardo","Daniil Kvyat"],["Williams Martini Racing","Felipe Massa","Valtteri Bottas"],["Scuderia Ferrari","Sebastian Vettel","Kimi Räikkönen"],["McLaren Honda","Fernando Alonso","Jenson Button"],["Force India F1 Team","Sergio Pérez","Nico Hülkenberg"],["Scuderia Toro Rosso","Max Verstappen","Carlos Sainz"],["Lotus F1 Team","Romain Grosjean","Pastor Maldonado"],["Sauber F1 Team","Marcus Ericsson","Felipe Nasr"],["Manor Marussia F1 Team","Will Stevens","Roberto Merhi"]],
+2016:[["Mercedes AMG Petronas","Lewis Hamilton","Nico Rosberg"],["Scuderia Ferrari","Sebastian Vettel","Kimi Räikkönen"],["Williams Martini Racing","Felipe Massa","Valtteri Bottas"],["Red Bull Racing","Daniel Ricciardo","Daniil Kvyat"],["Force India F1 Team","Sergio Pérez","Nico Hülkenberg"],["Renault Sport F1 Team","Kevin Magnussen","Jolyon Palmer"],["Scuderia Toro Rosso","Max Verstappen","Carlos Sainz"],["Sauber F1 Team","Marcus Ericsson","Felipe Nasr"],["McLaren Honda","Fernando Alonso","Jenson Button"],["Manor Racing","Pascal Wehrlein","Rio Haryanto"],["Haas F1 Team","Romain Grosjean","Esteban Gutiérrez"]],
+2017:[["Mercedes AMG Petronas","Lewis Hamilton","Valtteri Bottas"],["Red Bull Racing","Daniel Ricciardo","Max Verstappen"],["Scuderia Ferrari","Sebastian Vettel","Kimi Räikkönen"],["Force India F1 Team","Sergio Pérez","Esteban Ocon"],["Williams Martini Racing","Felipe Massa","Lance Stroll"],["McLaren Honda","Fernando Alonso","Stoffel Vandoorne"],["Scuderia Toro Rosso","Carlos Sainz","Daniil Kvyat"],["Haas F1 Team","Romain Grosjean","Kevin Magnussen"],["Renault Sport F1 Team","Nico Hülkenberg","Jolyon Palmer"],["Sauber F1 Team","Marcus Ericsson","Pascal Wehrlein"]],
+2018:[["Scuderia Ferrari","Sebastian Vettel","Kimi Räikkönen"],["Mercedes AMG Petronas","Lewis Hamilton","Valtteri Bottas"],["Red Bull Racing","Daniel Ricciardo","Max Verstappen"],["Force India F1 Team","Sergio Pérez","Esteban Ocon"],["Williams Martini Racing","Lance Stroll","Sergey Sirotkin"],["Renault Sport F1 Team","Nico Hülkenberg","Carlos Sainz"],["Scuderia Toro Rosso","Pierre Gasly","Brendon Hartley"],["Haas F1 Team","Romain Grosjean","Kevin Magnussen"],["McLaren Renault","Fernando Alonso","Stoffel Vandoorne"],["Alfa Romeo Sauber F1 Team","Marcus Ericsson","Charles Leclerc"]],
+2019:[["Mercedes AMG Petronas","Lewis Hamilton","Valtteri Bottas"],["Scuderia Ferrari","Sebastian Vettel","Charles Leclerc"],["Red Bull Racing","Max Verstappen","Pierre Gasly"],["Renault F1 Team","Nico Hülkenberg","Daniel Ricciardo"],["Haas F1 Team","Romain Grosjean","Kevin Magnussen"],["McLaren Renault","Carlos Sainz","Lando Norris"],["Racing Point F1 Team","Sergio Pérez","Lance Stroll"],["Alfa Romeo Racing","Kimi Räikkönen","Antonio Giovinazzi"],["Scuderia Toro Rosso","Daniil Kvyat","Alexander Albon"],["Williams Racing","Robert Kubica","George Russell"]],
+2020:[["Mercedes AMG Petronas","Lewis Hamilton","Valtteri Bottas"],["Scuderia Ferrari","Sebastian Vettel","Charles Leclerc"],["Red Bull Racing","Max Verstappen","Alexander Albon"],["McLaren Renault","Carlos Sainz","Lando Norris"],["Renault F1 Team","Daniel Ricciardo","Esteban Ocon"],["Scuderia AlphaTauri","Pierre Gasly","Daniil Kvyat"],["Racing Point F1 Team","Sergio Pérez","Lance Stroll"],["Alfa Romeo Racing","Kimi Räikkönen","Antonio Giovinazzi"],["Haas F1 Team","Romain Grosjean","Kevin Magnussen"],["Williams Racing","George Russell","Nicholas Latifi"]],
+2021:[["Mercedes AMG Petronas","Lewis Hamilton","Valtteri Bottas"],["Red Bull Racing","Max Verstappen","Sergio Pérez"],["McLaren Mercedes","Daniel Ricciardo","Lando Norris"],["Aston Martin F1 Team","Sebastian Vettel","Lance Stroll"],["Alpine F1 Team","Fernando Alonso","Esteban Ocon"],["Scuderia Ferrari","Charles Leclerc","Carlos Sainz"],["Scuderia AlphaTauri","Pierre Gasly","Yuki Tsunoda"],["Alfa Romeo Racing","Kimi Räikkönen","Antonio Giovinazzi"],["Haas F1 Team","Mick Schumacher","Nikita Mazepin"],["Williams Racing","George Russell","Nicholas Latifi"]],
+2022:[["Mercedes AMG Petronas","Lewis Hamilton","George Russell"],["Red Bull Racing","Max Verstappen","Sergio Pérez"],["Scuderia Ferrari","Charles Leclerc","Carlos Sainz"],["McLaren Mercedes","Lando Norris","Daniel Ricciardo"],["Alpine F1 Team","Fernando Alonso","Esteban Ocon"],["Scuderia AlphaTauri","Pierre Gasly","Yuki Tsunoda"],["Aston Martin F1 Team","Sebastian Vettel","Lance Stroll"],["Williams Racing","Alexander Albon","Nicholas Latifi"],["Alfa Romeo F1 Team","Valtteri Bottas","Guanyu Zhou"],["Haas F1 Team","Mick Schumacher","Kevin Magnussen"]],
+2023:[["Red Bull Racing","Max Verstappen","Sergio Pérez"],["Scuderia Ferrari","Charles Leclerc","Carlos Sainz"],["Mercedes AMG Petronas","Lewis Hamilton","George Russell"],["Alpine F1 Team","Pierre Gasly","Esteban Ocon"],["McLaren Mercedes","Lando Norris","Oscar Piastri"],["Alfa Romeo F1 Team","Valtteri Bottas","Guanyu Zhou"],["Aston Martin F1 Team","Fernando Alonso","Lance Stroll"],["Haas F1 Team","Kevin Magnussen","Nico Hülkenberg"],["Scuderia AlphaTauri","Nyck de Vries","Yuki Tsunoda"],["Williams Racing","Alexander Albon","Logan Sargeant"]],
+2024:[["Red Bull Racing","Max Verstappen","Sergio Pérez"],["Mercedes AMG Petronas","Lewis Hamilton","George Russell"],["Scuderia Ferrari","Charles Leclerc","Carlos Sainz"],["McLaren Mercedes","Lando Norris","Oscar Piastri"],["Aston Martin F1 Team","Fernando Alonso","Lance Stroll"],["Alpine F1 Team","Pierre Gasly","Esteban Ocon"],["Williams Racing","Alexander Albon","Logan Sargeant"],["RB F1 Team","Daniel Ricciardo","Yuki Tsunoda"],["Sauber F1 Team","Valtteri Bottas","Guanyu Zhou"],["Haas F1 Team","Nico Hülkenberg","Kevin Magnussen"]],
+2025:[["McLaren Mercedes","Lando Norris","Oscar Piastri"],["Scuderia Ferrari","Charles Leclerc","Lewis Hamilton"],["Red Bull Racing","Max Verstappen","Liam Lawson"],["Mercedes AMG Petronas","George Russell","Andrea Kimi Antonelli"],["Aston Martin F1 Team","Fernando Alonso","Lance Stroll"],["Alpine F1 Team","Pierre Gasly","Jack Doohan"],["Haas F1 Team","Esteban Ocon","Oliver Bearman"],["RB F1 Team","Yuki Tsunoda","Isack Hadjar"],["Williams Racing","Alexander Albon","Carlos Sainz"],["Sauber F1 Team","Nico Hülkenberg","Gabriel Bortoleto"]],
+2026:[["McLaren Mercedes","Lando Norris","Oscar Piastri"],["Mercedes AMG Petronas","George Russell","Andrea Kimi Antonelli"],["Red Bull Racing","Max Verstappen","Isack Hadjar"],["Scuderia Ferrari","Charles Leclerc","Lewis Hamilton"],["Williams Racing","Alexander Albon","Carlos Sainz"],["RB F1 Team","Liam Lawson","Arvid Lindblad"],["Aston Martin F1 Team","Fernando Alonso","Lance Stroll"],["Haas F1 Team","Esteban Ocon","Oliver Bearman"],["Audi F1 Team","Nico Hülkenberg","Gabriel Bortoleto"],["Alpine F1 Team","Pierre Gasly","Franco Colapinto"],["Cadillac F1 Team","Sergio Pérez","Valtteri Bottas"]]};
+/* Pilotos que corrieron alguna carrera ese año sin ser titulares de inicio (para el lector y la historia) */
+const REAL_SUBS={2011:["Bruno Senna","Pedro de la Rosa","Daniel Ricciardo","Karun Chandhok","Robert Kubica"],2012:["Jérôme d'Ambrosio"],2013:["Heikki Kovalainen"],2014:["André Lotterer","Will Stevens"],2015:["Kevin Magnussen","Alexander Rossi"],2016:["Stoffel Vandoorne","Esteban Ocon"],2017:["Antonio Giovinazzi","Pierre Gasly","Brendon Hartley","Jenson Button","Paul di Resta"],2018:[],2019:[],2020:["Nico Hülkenberg","Jack Aitken","Pietro Fittipaldi"],2021:["Robert Kubica"],2022:["Nico Hülkenberg","Nyck de Vries"],2023:["Daniel Ricciardo","Liam Lawson"],2024:["Oliver Bearman","Franco Colapinto","Liam Lawson","Jack Doohan"],2025:["Yuki Tsunoda","Franco Colapinto"],2026:["Yuki Tsunoda"]};
+/* Acontecimientos reales por año: [fecha, categoría, titular, texto]. Entran en Noticias al llegar su fecha. */
+const REAL_EVENTS={
+2011:[["2011-01-31","Paddock","Novedades 2011: Pirelli, DRS y KERS","La F1 estrena neumáticos Pirelli, alerón trasero móvil (DRS) y el regreso del KERS. Maldonado debuta en Williams, di Resta en Force India, Pérez en Sauber y d'Ambrosio en Virgin; Liuzzi se queda el último asiento, en HRT."],
+["2011-02-07","Paddock","Grave accidente de Kubica en un rally","Robert Kubica sufre fracturas graves en el rally Ronde di Andora y se pierde el inicio de temporada. Lotus Renault busca sustituto: Nick Heidfeld ocupará su asiento junto a Petrov."],
+["2011-02-21","Paddock","Baréin se cae del calendario 2011","La apertura prevista en Baréin queda cancelada y Australia, el 27 de marzo, pasa a abrir la temporada. Los equipos reordenan tests y logística."],
+["2011-05-30","Paddock","Pérez, hospitalizado tras su accidente en Mónaco","Sergio Pérez se accidenta en clasificación en Mónaco y no corre. En Canadá tampoco estará: Pedro de la Rosa le sustituirá en Sauber."],
+["2011-07-11","Mercado","Ricciardo debuta en HRT","Red Bull coloca a Daniel Ricciardo en HRT desde Silverstone en lugar de Karthikeyan. Debut del australiano en la Fórmula 1."],
+["2011-07-25","Paddock","Chandhok sustituye a Trulli en Alemania","Karun Chandhok corre con Team Lotus en Nürburgring en el lugar de Jarno Trulli, que vuelve en la siguiente cita."],
+["2011-08-24","Mercado","Senna sustituye a Heidfeld en Renault","Lotus Renault aparta a Nick Heidfeld y Bruno Senna correrá junto a Petrov desde Bélgica hasta final de temporada."]],
+2012:[["2012-01-16","Paddock","Räikkönen vuelve a la F1 con Lotus","Kimi Räikkönen regresa tras dos años fuera, con Lotus. Grosjean será su compañero; Ricciardo y Vergne forman la pareja de Toro Rosso y Hülkenberg llega a Force India."],
+["2012-09-03","Paddock","Grosjean, sancionado con un GP","Romain Grosjean se pierde Monza por sanción tras el accidente de Spa. Jérôme d'Ambrosio le sustituye en Lotus."],
+["2012-10-04","Mercado","Schumacher anuncia su retirada","Michael Schumacher anuncia que se retira a final de 2012. Hamilton ocupará su asiento en Mercedes en 2013."],
+["2012-11-18","Paddock","La F1 vuelve a Estados Unidos","Austin estrena el Circuito de las Américas: la F1 regresa a EE. UU. tras cinco años. HRT, en venta, se encamina a su desaparición."]],
+2013:[["2013-01-21","Paddock","Hamilton, a Mercedes; Pérez, a McLaren","La parrilla 2013 trae a Hamilton en Mercedes, Pérez en McLaren, Hülkenberg en Sauber y Bottas debutando en Williams. HRT desaparece y quedan 11 equipos."],
+["2013-06-27","Mercado","Webber anuncia su marcha a Porsche","Mark Webber dejará la F1 a final de 2013 para correr en resistencia. Su asiento en Red Bull queda libre."],
+["2013-07-01","Paddock","Reventones de Pirelli en Silverstone","Varios neumáticos revientan en el GP de Gran Bretaña y la FIA y Pirelli cambian la construcción de las gomas desde Hungría."],
+["2013-11-11","Mercado","Kovalainen sustituye a Räikkönen","Kimi Räikkönen se opera la espalda y se pierde las dos últimas carreras: Heikki Kovalainen le sustituye en Lotus."]],
+2014:[["2014-01-20","Paddock","Revolución híbrida: motores V6 turbo","La F1 estrena unidades de potencia híbridas V6 turbo con ERS. Ricciardo sube a Red Bull, Magnussen debuta en McLaren, Kvyat en Toro Rosso y Massa llega a Williams."],
+["2014-10-06","Paddock","Bianchi, muy grave en Suzuka","Jules Bianchi sufre un accidente gravísimo en Suzuka bajo la lluvia. El paddock entero queda en silencio."],
+["2014-10-27","Paddock","Caterham y Marussia, en administración","Caterham y Marussia entran en administración y se pierden carreras. La parrilla se reduce a 18 coches en algunas citas."],
+["2014-11-23","Paddock","Doble puntuación en Abu Dabi","La última carrera de 2014 reparte el doble de puntos, una norma única que no se repetirá."]],
+2015:[["2015-01-19","Paddock","Vettel a Ferrari; Alonso, a McLaren-Honda","Vettel ficha por Ferrari, Alonso vuelve a McLaren con motor Honda, Verstappen y Sainz debutan en Toro Rosso y Manor regresa a la parrilla."],
+["2015-07-18","Paddock","Fallece Jules Bianchi","Jules Bianchi muere nueve meses después de su accidente en Suzuka. La F1 le rinde homenaje en Hungría."],
+["2015-09-29","Mercado","Grosjean, a Haas; Button sigue en McLaren","Haas confirma a Grosjean para su debut en 2016 y McLaren renueva a Button. El mercado de 2016 se mueve."]],
+2016:[["2016-01-18","Paddock","Haas debuta; Renault vuelve como equipo","Haas entra en la F1 y Renault regresa como constructor comprando Lotus. Magnussen y Palmer, en Renault; Wehrlein y Haryanto, en Manor."],
+["2016-05-05","Mercado","Verstappen sube a Red Bull; Kvyat baja a Toro Rosso","Red Bull intercambia a Verstappen y Kvyat desde España. Movimiento sísmico en el paddock."],
+["2016-08-10","Mercado","Ocon sustituye a Haryanto en Manor","Esteban Ocon debuta en Manor en lugar de Rio Haryanto, sin financiación para seguir."],
+["2016-12-02","Mercado","Rosberg se retira tras ser campeón","Nico Rosberg anuncia su retirada cinco días después de ganar el título. Mercedes busca sustituto para 2017."]],
+2017:[["2017-01-16","Paddock","Coches más anchos y rápidos; Bottas a Mercedes","La F1 estrena coches anchos con neumáticos más grandes. Bottas ocupa el asiento de Rosberg, Massa vuelve a Williams y Stroll debuta."],
+["2017-04-12","Paddock","Alonso correrá las 500 Millas de Indianápolis","Fernando Alonso se perderá Mónaco para correr en Indianápolis con McLaren-Honda-Andretti. Button le sustituirá."],
+["2017-07-30","Paddock","Di Resta sustituye a Massa en Hungría","Massa se encuentra mal y Paul di Resta corre con Williams sin haber rodado con el coche."],
+["2017-10-09","Mercado","Sainz a Renault; Gasly y Hartley a Toro Rosso","Palmer sale de Renault y Sainz llega desde Austin. Toro Rosso prueba a Gasly y Hartley en la recta final."]],
+2018:[["2018-01-22","Paddock","Llega el Halo; Leclerc debuta en Sauber","El Halo se estrena en todos los coches. Leclerc y Hartley son los debutantes; Sirotkin llega a Williams."],
+["2018-08-03","Mercado","Ricciardo ficha por Renault","Daniel Ricciardo anuncia su marcha de Red Bull a Renault para 2019. Gasly subirá a Red Bull."],
+["2018-08-24","Paddock","Force India, rescatada como Racing Point","Force India sale de la administración con nuevos dueños y pasa a llamarse Racing Point Force India."],
+["2018-08-14","Mercado","Alonso anuncia que deja la F1","Fernando Alonso anuncia que no seguirá en 2019. Sainz ocupará su asiento en McLaren."]],
+2019:[["2019-01-21","Paddock","Leclerc a Ferrari; Kubica vuelve a la F1","Leclerc sube a Ferrari, Gasly a Red Bull, Norris y Russell debutan, y Kubica regresa con Williams ocho años después de su accidente."],
+["2019-08-12","Mercado","Albon sube a Red Bull; Gasly baja a Toro Rosso","Red Bull intercambia a Gasly y Albon desde Bélgica. Segundo intercambio a mitad de temporada en tres años."],
+["2019-08-31","Paddock","Muere Anthoine Hubert en Spa","El piloto de F2 Anthoine Hubert fallece en un accidente en Spa. El paddock rinde homenaje todo el fin de semana."]],
+2020:[["2020-03-13","Paddock","El COVID retrasa el inicio de temporada","Australia se cancela a horas de empezar y la temporada se reordena: empezará en julio en Austria, con circuitos repetidos y sin público."],
+["2020-08-07","Mercado","Hülkenberg sustituye a Pérez","Pérez da positivo en COVID y Nico Hülkenberg le sustituye en Racing Point en Silverstone."],
+["2020-11-29","Paddock","Grosjean escapa de un coche en llamas en Baréin","Romain Grosjean sobrevive a un accidente con incendio en la salida de Baréin. Fittipaldi le sustituirá en las últimas carreras."],
+["2020-12-01","Paddock","Hamilton, positivo; Russell le sustituye","Hamilton se pierde Sakhir por COVID y George Russell corre con Mercedes. Aitken debuta en Williams."]],
+2021:[["2021-01-18","Paddock","Alonso vuelve con Alpine; Tsunoda debuta","Alonso regresa a la F1 con Alpine, Vettel va a Aston Martin, Pérez a Red Bull y Tsunoda, Schumacher y Mazepin debutan."],
+["2021-07-17","Paddock","Debuta el formato sprint","Silverstone estrena la clasificación al sprint, que se repetirá en Monza y Brasil."],
+["2021-09-06","Mercado","Russell, a Mercedes en 2022","Mercedes confirma a George Russell para 2022. Bottas irá a Alfa Romeo y Albon volverá con Williams."],
+["2021-09-12","Paddock","Kubica sustituye a Räikkönen","Räikkönen da positivo en COVID y Robert Kubica corre con Alfa Romeo en Países Bajos e Italia."]],
+2022:[["2022-01-24","Paddock","Coches nuevos de efecto suelo","La F1 estrena reglamento aerodinámico con efecto suelo y neumáticos de 18 pulgadas. Zhou debuta en Alfa Romeo y Albon vuelve en Williams."],
+["2022-03-18","Paddock","Hülkenberg sustituye a Vettel","Vettel da positivo en COVID y Hülkenberg corre con Aston Martin en Baréin y Arabia Saudí."],
+["2022-08-01","Mercado","El culebrón Piastri","Alpine anuncia a Piastri, Piastri lo niega y acaba en McLaren. Ricciardo se queda sin asiento para 2023."],
+["2022-09-11","Paddock","De Vries debuta y puntúa en Monza","Nyck de Vries sustituye a Albon, operado de apendicitis, y suma puntos en su debut con Williams."]],
+2023:[["2023-01-16","Paddock","Piastri y Sargeant debutan; Alonso, a Aston Martin","Alonso cambia Alpine por Aston Martin, Gasly llega a Alpine, Hülkenberg vuelve con Haas y debutan Piastri, Sargeant y De Vries."],
+["2023-07-11","Mercado","Ricciardo vuelve; De Vries, fuera","AlphaTauri aparta a De Vries tras diez carreras y Daniel Ricciardo regresa a la parrilla."],
+["2023-08-28","Paddock","Lawson sustituye a Ricciardo lesionado","Ricciardo se rompe la mano en Zandvoort y Liam Lawson corre en su lugar varias carreras."],
+["2023-11-18","Paddock","La F1 llega a Las Vegas","Gran Premio nocturno en el Strip de Las Vegas, sábado por la noche. Calendario récord de 22 carreras tras la cancelación de Emilia-Romaña por inundaciones."]],
+2024:[["2024-02-01","Mercado","Hamilton ficha por Ferrari para 2025","Bombazo: Hamilton dejará Mercedes y correrá con Ferrari en 2025. El mercado de 2025 se enciende en febrero."],
+["2024-03-08","Paddock","Bearman debuta con Ferrari","Oliver Bearman, con 18 años, sustituye a Sainz operado de apendicitis en Arabia Saudí y puntúa en su debut."],
+["2024-08-27","Mercado","Colapinto sustituye a Sargeant en Williams","Williams aparta a Sargeant y Franco Colapinto debuta en Monza."],
+["2024-09-26","Mercado","Lawson sustituye a Ricciardo","RB aparta a Ricciardo y Liam Lawson correrá la recta final de 2024."]],
+2025:[["2025-01-20","Paddock","Hamilton, de rojo; Antonelli y Bortoleto debutan","Hamilton estrena Ferrari, Antonelli sube a Mercedes, Sainz va a Williams y debutan Hadjar, Bearman a tiempo completo y Bortoleto."],
+["2025-03-27","Mercado","Tsunoda sube a Red Bull; Lawson baja a RB","Red Bull intercambia a Lawson y Tsunoda tras solo dos carreras."],
+["2025-05-07","Mercado","Colapinto sustituye a Doohan en Alpine","Alpine aparta a Doohan y Franco Colapinto vuelve a la parrilla."],
+["2025-03-07","Paddock","Cadillac, undécimo equipo en 2026","La FIA aprueba a Cadillac como undécimo equipo desde 2026, con motores Ferrari al principio."]],
+2026:[["2026-01-19","Paddock","Reglamento nuevo, Audi y Cadillac","La F1 estrena unidades de potencia y aerodinámica activa. Sauber pasa a ser Audi y Cadillac debuta como undécimo equipo con Pérez y Bottas."],
+["2026-02-09","Paddock","Lindblad debuta en RB","Arvid Lindblad debuta en la F1 con RB, en una parrilla de 22 coches."]]};
+function sousaTeamFor(season){
+ const t=String(S.team||"");
+ if(season===2011)return"Scuderia Toro Rosso";
+ if(/toro|alphatauri|alpha tauri|\brb\b/i.test(t))return season>=2024?"RB F1 Team":season>=2020?"Scuderia AlphaTauri":"Scuderia Toro Rosso";
+ const grid=REAL_GRID[Math.min(season,2026)]||[];
+ const hit=grid.find(g=>g[0].toLowerCase().includes(t.toLowerCase().split(" ")[0])&&t.length>3);
+ return hit?hit[0]:t}
+function gridForSeason(season){
+ const base=JSON.parse(JSON.stringify(REAL_GRID[Math.min(Math.max(season,2011),2026)]));
+ const teamName=sousaTeamFor(season);
+ let idx=base.findIndex(g=>g[0]===teamName);
+ if(idx<0)idx=base.findIndex(g=>/toro|alphatauri|rb f1/i.test(g[0]));
+ let teammate,displaced;
+ if(season===2011){
+   teammate=(S.teammate2011&&S.teammate2011.trim())||"Jaime Alguersuari";
+   displaced=teammate==="Sébastien Buemi"?"Jaime Alguersuari":"Sébastien Buemi";
+   if(teammate!=="Jaime Alguersuari"&&teammate!=="Sébastien Buemi")displaced="Sébastien Buemi";
+ }else{
+   const pair=base[idx].slice(1);
+   teammate=(S.seasonTeammate&&S.seasonTeammate[season])||pair[0];
+   displaced=pair.find(d=>d!==teammate)||pair[1];
+ }
+ base[idx]=[base[idx][0],"Jose Ignacio Sousa",teammate];
+ return{teams:base,teammate,displaced,sousaTeam:base[idx][0]}}
+function seasonInfo(season){
+ S.seasonInfo=S.seasonInfo||{};
+ if(!S.seasonInfo[season])S.seasonInfo[season]={objective:season===2011?(S.objective||""):"",quotes:[]};
+ return S.seasonInfo[season]}
+function recordQuote(txt,intent){
+ const season=S.calSeason||2011;const info=seasonInfo(season);
+ info.quotes.unshift({d:S.date,txt:txt.slice(0,220),intent:intent||""});
+ if(info.quotes.length>12)info.quotes.length=12;
+ if(season===2011&&S.objective)info.objective=S.objective}
+function seasonStats(season){
+ const gps=allGPs().filter(g=>g.season===season);
+ let pts=0,dnf=0,bestR=null,bestQ=null,wins=0,podiums=0;
+ for(const g of gps){const r=g.r.find(x=>x[1].includes("Sousa")),q=g.q.find(x=>x[1].includes("Sousa"));
+  if(r){pts+=+r[6]||0;if(+r[0]===1)wins++;if(+r[0]<=3)podiums++;
+   if(String(r[5]).toUpperCase()==="DNF")dnf++;else if(!bestR||+r[0]<bestR.pos)bestR={pos:+r[0],gp:g.name}}
+  if(q&&(!bestQ||+q[0]<bestQ.pos))bestQ={pos:+q[0],gp:g.name}}
+ const[drivers,teams]=standings(gps);
+ const me=drivers.find(d=>d.name.includes("Sousa"));
+ const pos=me?1+drivers.filter(d=>d.pts>me.pts).length:null;
+ return{gps,pts,dnf,bestR,bestQ,wins,podiums,pos,drivers,teams}}
+function duelSeason(season,mate){
+ let q=0,r=0,n=0;
+ for(const g of allGPs().filter(x=>x.season===season)){
+  const a=g.q.find(x=>x[1].includes("Sousa")),b=g.q.find(x=>x[1]===mate);
+  const c=g.r.find(x=>x[1].includes("Sousa")),d=g.r.find(x=>x[1]===mate);
+  if(a&&b){n++;if(+a[0]<+b[0])q++}
+  if(c&&d&&+c[0]<+d[0])r++}
+ return{q,r,n}}
+function seasonSeg(cur,fn,extra){
+ const seasons=[];for(let y=2010;y<=Math.max(S.calSeason,2011);y++)seasons.push(y);
+ return `<div class="seg">${seasons.map(y=>`<button class="btn ${cur===y?"act":""}" onclick="${fn}(${y})">${y}${y===2010?" · archivo":y===S.calSeason?" · actual":""}</button>`).join("")}${extra||""}</div>`}
+
 const CHRON=[
 "Debut en la Fórmula 1 con Hispania y bautismo duro: el alerón delantero se rompió en la primera vuelta y la carrera fue una pelea por sobrevivir con un coche herido. Salió P24 y acabó P21 a +30,274, por detrás de Chandhok (P18), mientras Jenson Button ganaba la primera carrera del año y Alonso, poleman, se hundía hasta el P15. El resultado no lucía, pero Sousa vio la bandera a cuadros en su estreno.",
 "Albert Park le sentó mejor: más cómodo con el coche, clasificó P22 y en carrera adelantó a su compañero para terminar P18, su primera victoria sobre Chandhok (P20) en un domingo. Button repitió triunfo y Alonso abandonó tras salir desde la pole. Sin puntos, pero con la sensación de que el ritmo empezaba a aparecer.",
@@ -193,14 +346,14 @@ const CHRON=[
 "Interlagos cerró el viaje americano con Sousa P20, por delante de Chandhok (P23, a una vuelta), en la carrera que ganó Massa con Alonso segundo. Button se proclamó campeón del mundo ya en Brasil. Quedaba una sola cita, Abu Dabi, y la despedida de Hispania con el contrato de Toro Rosso esperando en Faenza.",
 "Despedida de Hispania en Yas Marina con la cabeza alta: salió P22 y acabó P15, su segundo mejor resultado del año tras el P13 de Mónaco, ganando el duelo de carrera a Chandhok (P22) y cerrándolo 12-7 en la temporada. Alonso ganó la carrera y Button cerró el Mundial con 270 puntos. Sousa terminó su debut sin puntos, pero con un contrato de Toro Rosso listo para formalizar en Faenza."];
 const MARKET0=[
-{team:"Scuderia Toro Rosso",status:"Aceptado · firma pendiente",note:"Acuerdo aceptado para 2011-2012. Contrato listo para formalizar y presentar en Faenza tras las vacaciones; aún no firmado ni anunciado. Compañero y parrilla 2011 sin confirmar."},
+{team:"Scuderia Toro Rosso",status:"Aceptado · firma pendiente",note:"Acuerdo aceptado para 2011-2012. Contrato listo para formalizar y presentar en Faenza tras las vacaciones; aún no firmado ni anunciado. Sousa ocupará el asiento de Sébastien Buemi, que pasará a reserva, y su compañero será Jaime Alguersuari."},
 {team:"AT&T Williams",status:"Interés sin oferta",note:"Rumores desde España y reunión secreta tras Turquía/Canadá, pero nunca llegó una oferta formal. Queda como puerta abierta si Toro Rosso no cuaja."},
 {team:"Hispania Racing F1 Team",status:"Salida cerrada",note:"Debut en 2010 ocupando el asiento de Bruno Senna. 19 GP, 0 puntos, mejor carrera P13 en Mónaco y despedida con un P15 en Abu Dabi. No renueva."}];
 const START_EVENT={id:"vacaciones",t:"Vacaciones tras Abu Dabi",b:"Abu Dabi ya es historia: P15 saliendo P22, tu segundo mejor resultado del año tras el P13 de Mónaco, y despedida de Hispania con la cabeza alta. Button es campeón con 270 puntos; tú cierras tu debut con 0 puntos, pero ganando el duelo de carrera a Chandhok 12-7. En el paddock eso se ha notado.\n\nMENSAJE DE TU REPRESENTANTE — «Descansa. Toro Rosso tiene el contrato de 2011-2012 listo para formalizar en Faenza tras las vacaciones. Aún no hay firma ni anuncio, así que de momento, silencio. Williams sigue preguntando, pero sin oferta formal no hay nada que escuchar.»\n\nPRENSA — Kolles, Chandhok, Alonso y De la Rosa te han despedido con buenas palabras. La pregunta que flota en los medios españoles es sencilla: ¿qué puede hacer Sousa con un coche de verdad?",ch:[
 ["Desconectar de verdad",{mor:8,forma:-3},"Apagas el teléfono, vuelves a casa y duermes como no dormías desde febrero. Llegas a diciembre con la cabeza limpia."],
 ["Entrenar suave desde ya",{forma:6,mor:-2},"Gimnasio y cuello desde la primera semana. Tu preparador asiente: en Toro Rosso el listón físico sube."],
 ["Hablar cada día con tu representante",{conf:4,rep:2,mor:-2},"Repasáis cláusulas, calendario y estrategia de anuncio. Faenza percibe a un piloto serio y con las ideas claras."]]};
-function def(){return{version:14,newsSeq:3,news:[{id:3,d:"2010-11-15",cat:"Mercado",t:"Toro Rosso tiene el contrato de Sousa listo para Faenza",b:"El paddock da por hecho el salto de Jose Ignacio Sousa a Scuderia Toro Rosso para 2011-2012, aunque aún no hay firma ni anuncio oficial. Williams sigue atento por si el acuerdo se tuerce.",read:0},{id:2,d:"2010-11-15",cat:"Prensa",t:"Sousa se despide de Hispania con un P15 en Abu Dabi",b:"El español cerró su debut saliendo P22 y acabando P15, su segundo mejor resultado tras el P13 de Mónaco. Sin puntos, pero ganando el duelo de carrera a Chandhok por 12-7.",read:0},{id:1,d:"2010-11-15",cat:"Paddock",t:"Button, campeón 2010 con 270 puntos",b:"Jenson Button cerró el Mundial por delante de Alonso (251) y Hamilton (233). McLaren se llevó también el de constructores con 503 puntos.",read:0}],date:"2010-11-15",week:0,driver:"Jose Ignacio Sousa",number:98,team:"Hispania Racing F1 Team",teammate:"Karun Chandhok",teammate2011:"",signed:false,objective:"",
+function def(){return{version:15,teammate2011:"Jaime Alguersuari",seasonInfo:{2011:{objective:"",quotes:[]}},newsSeq:3,news:[{id:3,d:"2010-11-15",cat:"Mercado",t:"Toro Rosso tiene el contrato de Sousa listo para Faenza",b:"El paddock da por hecho el salto de Jose Ignacio Sousa a Scuderia Toro Rosso para 2011-2012, aunque aún no hay firma ni anuncio oficial. Williams sigue atento por si el acuerdo se tuerce.",read:0},{id:2,d:"2010-11-15",cat:"Prensa",t:"Sousa se despide de Hispania con un P15 en Abu Dabi",b:"El español cerró su debut saliendo P22 y acabando P15, su segundo mejor resultado tras el P13 de Mónaco. Sin puntos, pero ganando el duelo de carrera a Chandhok por 12-7.",read:0},{id:1,d:"2010-11-15",cat:"Paddock",t:"Button, campeón 2010 con 270 puntos",b:"Jenson Button cerró el Mundial por delante de Alonso (251) y Hamilton (233). McLaren se llevó también el de constructores con 503 puntos.",read:0}],date:"2010-11-15",week:0,driver:"Jose Ignacio Sousa",number:98,team:"Hispania Racing F1 Team",teammate:"Karun Chandhok",signed:false,objective:"",
 statusLine:"Temporada 2010 cerrada · etapa Hispania terminada",nextStep:"Firmar con Toro Rosso en Faenza tras las vacaciones y preparar 2011",
 stats:{rep:42,mor:72,conf:55,forma:60},diary:[],event:JSON.parse(JSON.stringify(START_EVENT)),
 market:JSON.parse(JSON.stringify(MARKET0)),calSeason:2011,calEdits:{},skipped:[],cal:realCal(2011),
@@ -215,17 +368,20 @@ function migrate(old){
  const isOldDefault=oldCal&&JSON.stringify(oldCal)===JSON.stringify(CAL2011.map(c=>({name:c[0],circuit:c[1],date:c[2]})));
  if(!advanced){const d=def();if(old.calEdits)d.calEdits=old.calEdits;
   if(oldCal&&!isOldDefault&&!d.calEdits[2011])d.calEdits[2011]=oldCal;
-  d.cal=calForSeason(2011,d.calEdits);if(old.teammate2011)d.teammate2011=old.teammate2011;return d}
+  d.cal=calForSeason(2011,d.calEdits);if(old.teammate2011&&old.teammate2011.trim())d.teammate2011=old.teammate2011;
+  if(old.seasonInfo)d.seasonInfo=old.seasonInfo;return d}
  const d=def();const s=Object.assign(d,old);
- s.version=14;s.driver=old.driver||d.driver;s.number=old.number||98;
- s.teammate2011=old.teammate2011||"";s.objective=old.objective||"";
+ s.version=15;s.driver=old.driver||d.driver;s.number=old.number||98;
+ s.teammate2011=(old.teammate2011&&old.teammate2011.trim())||"Jaime Alguersuari";
+ s.seasonInfo=(old.seasonInfo&&typeof old.seasonInfo==="object")?old.seasonInfo:{};
+ if(!s.seasonInfo[2011])s.seasonInfo[2011]={objective:old.objective||"",quotes:[]};s.objective=old.objective||"";
  s.calEdits=(old.calEdits&&typeof old.calEdits==="object")?old.calEdits:{};
  s.skipped=Array.isArray(old.skipped)?old.skipped:[];
  s.calSeason=old.calSeason||seasonForDate(old.date||"2010-11-15");
  if(oldCal&&!s.calEdits[s.calSeason]&&JSON.stringify(oldCal)!==JSON.stringify(realCal(s.calSeason))&&!(s.calSeason===2011&&isOldDefault))s.calEdits[s.calSeason]=oldCal;
  s.cal=calForSeason(s.calSeason,s.calEdits);
  s.signed=!!old.signed||/Toro Rosso/.test(old.team||"")||!!(old.flags&&(old.flags["Firma en Faenza"]||old.flags.firma));
- if(s.signed){s.team="Scuderia Toro Rosso";if(!s.teammate2011&&(!s.teammate||s.teammate==="Jaime Alguersuari"||s.teammate==="Karun Chandhok"))s.teammate="Por confirmar";else if(s.teammate2011)s.teammate=s.teammate2011}
+ if(s.signed){s.team="Scuderia Toro Rosso";s.teammate=s.teammate2011}
  if(!Array.isArray(s.market)||!s.market.length)s.market=JSON.parse(JSON.stringify(MARKET0));
  else s.market=s.market.map(m=>{const full=MARKET0.find(x=>m.team&&x.team.toLowerCase().includes(String(m.team).toLowerCase().split(" ").pop())||String(m.team||"").toLowerCase().includes("toro")&&x.team.includes("Toro")||String(m.team||"").toLowerCase().includes("williams")&&x.team.includes("Williams")||String(m.team||"").toLowerCase().includes("hispania")&&x.team.includes("Hispania"));
    if(full&&(!m.note||m.note.length<60))return{team:full.team,status:s.signed&&full.team.includes("Toro")?"Firmado · 2011-2012":full.status,note:full.note};return m});
@@ -233,11 +389,11 @@ function migrate(old){
  s.statusLine=old.statusLine||(s.signed?"Piloto de Scuderia Toro Rosso · temporada 2011":d.statusLine);
  s.nextStep=old.nextStep||(s.signed?"Preparar la pretemporada 2011 con Toro Rosso":d.nextStep);
  s.stats=Object.assign({},d.stats,old.stats);s.diary=Array.isArray(old.diary)?old.diary:[];s.gps=Array.isArray(old.gps)?old.gps:[];
- s.flags=old.flags||{};if(!Array.isArray(s.news)||!s.news.length)s.news=seedNewsFor(s);s.newsSeq=s.news.reduce((a,n)=>Math.max(a,n.id||0),0);return s}
+ s.flags=old.flags||{};s.agentChat=Array.isArray(old.agentChat)?old.agentChat:[];s.spanish=Array.isArray(old.spanish)?old.spanish:[];if(!Array.isArray(s.news)||!s.news.length)s.news=seedNewsFor(s);s.newsSeq=s.news.reduce((a,n)=>Math.max(a,n.id||0),0);return s}
 function load(){try{S=migrate(JSON.parse(localStorage.getItem("f1carrera-v1")))}catch(e){S=def()}}
 function save(){try{localStorage.setItem("f1carrera-v1",JSON.stringify(S))}catch(e){}}
 load();ensureSeason();save();
-let view="historia",calViewSeason=null,calEdit=false,resSeason=2010,resOpen=null,resTab="q",munSeason=null,munTab="pilotos",draft=null;const thumbs={q:[],r:[]};
+let view="historia",calViewSeason=null,calEdit=false,resSeason=null,resOpen=null,resTab="q",munSeason=null,munTab="pilotos",panSeason=null,merSeason=null,newsSeason=null,newsTab="todas",draft=null;const thumbs={q:[],r:[]};
 const $=h=>document.querySelector(h);
 const esc=s=>String(s??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4200)}
@@ -252,6 +408,9 @@ function teamColor(t){t=String(t||"").toLowerCase();
  if(t.includes("ferrari"))return"#e10600";if(t.includes("mclaren"))return"#ff8000";if(t.includes("mercedes"))return"#00b7a8";
  if(t.includes("red bull"))return"#2b4acb";if(t.includes("williams"))return"#4aa3ff";if(t.includes("renault"))return"#ffd400";
  if(t.includes("force india"))return"#ff7ac2";if(t.includes("toro"))return"#5b7fff";if(t.includes("sauber"))return"#9aa7b8";
+ if(t.includes("alpine"))return"#2293d1";if(t.includes("aston"))return"#229971";if(t.includes("alphatauri")||t.includes("rb f1"))return"#5b7fff";
+ if(t.includes("haas"))return"#b6babd";if(t.includes("alfa"))return"#a50e2d";if(t.includes("audi"))return"#c0c6ce";if(t.includes("cadillac"))return"#d4af37";
+ if(t.includes("caterham"))return"#1f9d55";if(t.includes("marussia")||t.includes("manor"))return"#c8102e";if(t.includes("racing point"))return"#ff7ac2";
  if(t.includes("lotus"))return"#1f9d55";if(t.includes("virgin"))return"#c8102e";if(t.includes("hispania"))return"#b08d57";return"#7c8aa0"}
 function tyreBadge(t){const c={S:"#e10600",M:"#ffd400",H:"#eef2f7",I:"#22c55e",W:"#3b82f6"}[String(t||"S").toUpperCase()]||"#888";
  return `<span class="tyre" style="border-color:${c};color:${c}" title="Neumático ${esc(t||"S")}">${esc(String(t||"S").toUpperCase())}</span>`}
@@ -265,6 +424,10 @@ function nextGP(){return S.cal.find(g=>!doneGP(S.calSeason,g.name))}
 function ensureSeason(){const target=seasonForDate(S.date);if(target===S.calSeason)return;
  S.calSeason=target;S.cal=calForSeason(target,S.calEdits);
  if(target>2011){const edited=!!(S.calEdits&&S.calEdits[target]);
+  const grid=gridForSeason(target);
+  if(S.signed){S.team=grid.sousaTeam;S.teammate=grid.teammate}
+  seasonInfo(target);
+  addNews("Paddock","Parrilla real de "+target+" confirmada","Sousa correrá con "+grid.sousaTeam+" junto a "+grid.teammate+"; "+grid.displaced+" queda fuera del asiento en esta historia. El resto de la parrilla sigue la vida real de "+target+".");
   diary("Temporada "+target,"Calendario "+(edited?"editado por ti":"real de "+target)+" cargado: "+S.cal.length+" GP, de "+S.cal[0].name+" ("+fmtD(S.cal[0].date)+") a "+S.cal[S.cal.length-1].name+" ("+fmtD(S.cal[S.cal.length-1].date)+").");
   S.statusLine="Temporada "+target+" · "+S.team;S.nextStep="Preparar el GP de "+S.cal[0].name+" ("+S.cal[0].circuit+")"}}
 function weeksTo(gp){if(!gp)return null;return Math.max(0,Math.ceil((new Date(gp.date+"T12:00")-new Date(S.date+"T12:00"))/(7*864e5)))}
@@ -275,7 +438,7 @@ const SCRIPT=[
 ["Silencio total hasta la firma",{mor:4,rep:-2},"Ni una declaración. Los rumores se apagan solos y tú sigues de vacaciones de verdad."]]},
 {id:"llamada-faenza",date:"2010-11-29",t:"Llamada de Faenza",b:"Suena el teléfono con prefijo italiano. Es la dirección de Scuderia Toro Rosso: quieren verte en Faenza la semana que viene para formalizar el contrato 2011-2012 y preparar el anuncio. Te hablan de igualdad de material, de trabajo en el simulador y de un objetivo claro: luchar por los puntos con regularidad.\n\nPRENSA — Todavía no hay anuncio, pero en el paddock ya se da por hecho. Solo falta tu firma.",ch:[
 ["Confirmar el viaje y pedir el programa completo",{conf:5,forma:2},"Faenza envía agenda, reuniones técnicas y sesión de fotos. Todo suena a equipo que te espera."],
-["Preguntar por el compañero y la parrilla 2011",{rep:3,conf:2},"Respuesta honesta: aún sin confirmar. Te prometen que lo sabrás antes que la prensa."],
+["Preguntar por el compañero y la parrilla 2011",{rep:3,conf:2},"Respuesta clara: ocupas el asiento de Buemi, que pasa a reserva, y tu compañero será Jaime Alguersuari."],
 ["Pedir unos días más de vacaciones",{mor:6,conf:-2},"Aceptan sin mala cara, pero la firma se acerca y el invierno será corto."]]},
 {id:"firma",date:"2010-12-06",cond:"unsigned",t:"Firma en Faenza",b:"Día grande en Faenza. En las oficinas de Scuderia Toro Rosso, el contrato 2011-2012 está sobre la mesa: dos temporadas, asiento titular, igualdad de material y participación en el desarrollo del coche. Tu representante repasa las cláusulas una última vez y te mira: es el salto que buscabas desde el debut con Hispania.\n\nPRENSA — Hay fotógrafo esperando fuera. En cuanto firmes, el anuncio saldrá y dejarás de ser «el chico de Hispania» para ser piloto Toro Rosso.",ch:[
 ["Firmar y sonreír para la foto",{conf:8,mor:6,rep:5},"Oficial: eres piloto de Scuderia Toro Rosso para 2011-2012. La foto da la vuelta a la prensa española.","sign"],
@@ -297,8 +460,8 @@ const SCRIPT=[
 ["Primeros puntos en la primera mitad del año",{rep:4,conf:3},"Objetivo claro y medible. Faenza lo firma contigo: a por los puntos antes del verano.","objective:Puntos en la primera mitad de 2011"],
 ["Superar a mi compañero y acabar carreras",{conf:5,mor:3},"Meta de equipo y de constancia. Los ingenieros la aplauden: primero, ser fiable.","objective:Superar al compañero y acabar carreras"],
 ["Estar en la pelea por los puntos cada domingo",{rep:6,mor:2,conf:-1},"Ambición máxima. Si el coche acompaña, puede ser tu año de despegue.","objective:Pelea por los puntos cada domingo"]]},
-{id:"parrilla",date:"2011-01-03",t:"Parrilla 2011",b:"Año nuevo y la parrilla de 2011 sigue sin cerrarse del todo. Tu asiento en Toro Rosso está firmado, pero el compañero aún no está confirmado oficialmente y varios equipos mueven fichas. En el Panel puedes anotar el compañero 2011 cuando se confirme; hasta entonces, la app no inventa ningún nombre.",ch:[
-["Preguntar en Faenza por el compañero",{conf:4,rep:2},"Te dicen que la decisión está cerca y que serás de los primeros en saberlo."],
+{id:"parrilla",date:"2011-01-03",t:"Parrilla 2011 confirmada",b:"Año nuevo y la parrilla real de 2011 ya está cerrada. En Toro Rosso ocupas el asiento de Sébastien Buemi, que pasa a piloto reserva, y tu compañero será Jaime Alguersuari. El resto sigue la vida real: Maldonado debuta en Williams, di Resta en Force India, Pérez en Sauber, d'Ambrosio en Virgin y Liuzzi se queda el último asiento en HRT, con Karthikeyan. Pirelli, DRS y KERS son las novedades del año.",ch:[
+["Hablar con Alguersuari y presentarte",{conf:4,rep:2,mor:3},"Primera charla con tu compañero: respeto mutuo y ganas de empujar el coche hacia los puntos."],
 ["Centrarte en tu programa y no en rumores",{forma:4,mor:3},"Simulador, gimnasio y cuello. Lo que dependa de ti estará listo."],
 ["Hablar con la prensa de la nueva temporada",{rep:5,mor:-2},"Tu nombre suena en España como la esperanza de la zona media."]]},
 {id:"ingenieros",date:"2011-01-10",t:"Ingenieros de Faenza",b:"Primera semana de trabajo serio en Faenza: reuniones con tus ingenieros, ajuste del asiento, volante a tu gusto y sesiones de simulador con el coche nuevo. El equipo quiere saber cómo te gusta el tren delantero y qué necesitas del coche para atacar en clasificación.",ch:[
@@ -372,14 +535,16 @@ function poolReady(p){const last=lastGP2011();const me=last&&last.r.find(x=>x[1]
 function scriptReady(e){if(S.flags[e.id])return false;if(S.date<e.date)return false;
  if(e.cond==="unsigned")return!S.signed;if(e.cond==="signed")return S.signed;
  if(e.cond==="seasonEnd")return S.date>="2011-11-28"&&!S.raceWeek;return true}
-function signNow(){S.signed=true;S.team="Scuderia Toro Rosso";S.teammate=S.teammate2011||"Por confirmar";
+function signNow(){S.signed=true;S.team="Scuderia Toro Rosso";S.teammate2011=(S.teammate2011&&S.teammate2011.trim())||"Jaime Alguersuari";S.teammate=S.teammate2011;
+ const displaced=S.teammate2011==="Sébastien Buemi"?"Jaime Alguersuari":"Sébastien Buemi";
+ addNews("Equipo","Sousa firma con Toro Rosso; "+S.teammate2011+" será su compañero","Scuderia Toro Rosso confirma a Jose Ignacio Sousa para 2011-2012. Ocupará el asiento de "+displaced+", que pasa a piloto reserva, y compartirá box con "+S.teammate2011+".");
  S.statusLine="Piloto de Scuderia Toro Rosso · temporada 2011";S.nextStep="Presentación oficial y preparación de la pretemporada 2011";
  const m=S.market.find(x=>x.team.includes("Toro"));if(m){m.status="Firmado · 2011-2012";
- m.note="Contrato firmado en Faenza para 2011-2012. Asiento titular en Scuderia Toro Rosso; compañero y parrilla 2011 sin confirmar hasta que se anuncie."}}
+ m.note="Contrato firmado en Faenza para 2011-2012. Asiento titular en Scuderia Toro Rosso ocupando el puesto de "+(S.teammate2011==="Sébastien Buemi"?"Jaime Alguersuari":"Sébastien Buemi")+" (pasa a reserva); compañero: "+S.teammate2011+"."}}
 
 function seedNewsFor(x){const items=[];let id=0;const add=(cat,t,b)=>items.push({id:++id,d:x.date||"2010-11-15",cat,t,b,read:0});
  add("Paddock","El paddock, en modo invierno","Semana de "+fmtD(x.date||"2010-11-15")+" en la historia de Sousa: "+(x.statusLine||"temporada en marcha")+".");
- if(x.signed)add("Equipo","Sousa, piloto de "+x.team,"El español prepara la temporada con "+x.team+(x.teammate2011?", con "+x.teammate2011+" como compañero.":", con el compañero aún por confirmar."));
+ if(x.signed)add("Equipo","Sousa, piloto de "+x.team,"El español prepara la temporada con "+x.team+(x.teammate2011?", con "+x.teammate2011+" como compañero.":", con Jaime Alguersuari como compañero y Buemi de reserva."));
  else add("Mercado","El futuro de Sousa, pendiente de firma","Toro Rosso tiene el contrato listo para Faenza y Williams sigue preguntando. Aún no hay anuncio oficial.");
  const nx=(x.cal||[]).find(g=>g.date>=(x.date||""));if(nx)add("Carrera","Próxima cita: "+nx.name,"El calendario marca "+nx.name+" en "+(nx.circuit||"")+" el "+fmtD(nx.date)+".");
  return items.reverse()}
@@ -434,18 +599,21 @@ function speakEvent(){const el=$("#freeTxt");const txt=el?el.value.trim():"";
  if(acts.includes("sign")&&!/no firm|esperar|pensar|duda|no quiero|rechaz/.test(n))signNow();
  else if(acts.includes("delaySign")&&/(esperar|pensar|tiempo|duda|no firm|revisar)/.test(n))S.flags.delaySign=1;
  if(acts.includes("listenWilliams")&&/(williams|escuchar|oferta|mercado)/.test(n)){S.flags.listenWilliams=1;const w=S.market.find(x=>x.team.includes("Williams"));if(w)w.status="Interés sin oferta · escuchado en silencio"}
- if(ev.id==="objetivo"&&txt.length>8){S.objective=txt.slice(0,80);S.nextStep="Objetivo 2011: "+S.objective}
- diary(ev.t,"Sousa: «"+txt+"» — "+r.react);
+ if(ev.id==="objetivo"&&txt.length>8){S.objective=txt.slice(0,80);seasonInfo(2011).objective=S.objective;S.nextStep="Objetivo 2011: "+S.objective}
+ recordQuote(txt,r.intent);diary(ev.t,"Sousa: «"+txt+"» — "+r.react);
  addNews(r.cat,r.head,"«"+txt+"» "+r.react);
  S.event=null;save();render();toast(r.react)}
 function speakPress(){const el=$("#pressTxt");const txt=el?el.value.trim():"";
  if(!txt){toast("Escribe tu declaración, o elige una respuesta rápida");if(el)el.focus();return}
  const r=analyzeSpeech(txt,"prensa "+S.press.gp);apply(r.eff);
- diary("Rueda de prensa · "+S.press.gp,"Sousa: «"+txt+"» — "+r.react);
+ recordQuote(txt,r.intent);diary("Rueda de prensa · "+S.press.gp,"Sousa: «"+txt+"» — "+r.react);
  addNews(r.cat,r.head,"Tras el GP de "+S.press.gp+": «"+txt+"» "+r.react);
  S.press=null;save();render();toast(r.react)}
 function weeklyNews(gpRace){
  const gp=nextGP();const items=[];
+ for(const y in REAL_EVENTS)for(const ev of REAL_EVENTS[y]){
+  const key="real:"+ev[0]+":"+ev[2];
+  if(ev[0]<=S.date&&ev[0]>addDays(S.date,-21)&&!S.flags[key]){S.flags[key]=1;items.push([ev[1],ev[2],ev[3]])}}
  if(S.date>="2011-02-14"&&S.date<"2011-03-27"&&!S.flags.newsBarein){S.flags.newsBarein=1;
   items.push(["Paddock","Baréin se cae del calendario 2011","La apertura prevista en Baréin queda cancelada y Australia, el 27 de marzo, pasa a abrir la temporada. Los equipos reordenan tests y logística."])}
  if(gpRace)items.push(["Carrera","Semana de GP: "+gpRace.name,"El paddock llega a "+(gpRace.circuit||gpRace.name)+" para el GP de "+gpRace.name+" ("+fmtD(gpRace.date)+"). Sousa, con "+S.team+", busca "+(seasonPoints()>0?"seguir sumando":"sus primeros puntos de la temporada")+"."]);
@@ -468,8 +636,8 @@ function weeklyNews(gpRace){
  ["Paddock","Fiabilidad, la palabra clave","Los ingenieros repiten el mantra del invierno: acabar carreras. En la zona media, un abandono cuesta más que una mala clasificación."],
  ["Prensa","El duelo español, en el foco","Alonso pelea por el título y Sousa por hacerse un sitio: España tiene dos historias muy distintas en la misma parrilla."]];
  items.push(bank[(S.week*3+S.date.charCodeAt(9))%bank.length]);
- if(S.teammate2011)items.push(["Equipo","Duelo interno en "+S.team,"La comparación entre Sousa y "+S.teammate2011+" es uno de los termómetros del equipo esta temporada."]);
- for(const it of items.slice(0,3))addNews(it[0],it[1],it[2])}
+ items.push(["Equipo","Duelo interno en "+S.team,"La comparación entre Sousa y "+gridForSeason(S.calSeason).teammate+" es uno de los termómetros del equipo esta temporada."]);
+ for(const it of items.slice(0,4))addNews(it[0],it[1],it[2]);maybeSpanishOpinion(false)}
 
 function passWeek(){
  if(S.event||S.press||S.raceWeek){toast("Resuelve primero lo de esta semana");return}
@@ -490,8 +658,8 @@ function choose(i){const ev=S.event,c=ev.ch[i];apply(c[1]);
  if(act==="sign")signNow();
  if(act==="delaySign")S.flags.delaySign=1;
  if(act.startsWith("listenWilliams")){S.flags.listenWilliams=1;const w=S.market.find(x=>x.team.includes("Williams"));if(w)w.status="Interés sin oferta · escuchado en silencio"}
- if(act.startsWith("objective:")){S.objective=act.slice(10);S.nextStep="Objetivo 2011: "+S.objective}
- diary(ev.t,"«"+c[0]+"» — "+c[2]);addNews("Prensa","Sousa: «"+c[0]+"»",c[2]);S.event=null;save();render();toast(c[2])}
+ if(act.startsWith("objective:")){S.objective=act.slice(10);seasonInfo(2011).objective=S.objective;S.nextStep="Objetivo 2011: "+S.objective}
+ recordQuote(c[0],"respuesta");diary(ev.t,"«"+c[0]+"» — "+c[2]);addNews("Prensa","Sousa: «"+c[0]+"»",c[2]);S.event=null;save();render();toast(c[2])}
 function skipRaceWeek(){if(!S.raceWeek)return;S.skipped=S.skipped||[];S.skipped.push(calKey(S.raceSeason||S.calSeason,S.raceWeek));addNews("Carrera","GP de "+S.raceWeek+" sin registrar en la historia de Sousa","La semana de GP se cerró sin resultado registrado; puede añadirse después desde «Añadir GP».");diary("GP no registrado: "+S.raceWeek,"Semana de GP cerrada sin registrar resultado. Puedes añadirlo después desde «Añadir GP».");S.raceWeek=null;S.raceSeason=null;save();render()}
 function statsCards(){const n={rep:"Reputación",mor:"Moral",conf:"Confianza del equipo",forma:"Forma"};
  return `<div class="grid">${Object.keys(n).map(k=>`<div class="stat"><span>${n[k]}</span><b>${S.stats[k]}</b><div class="bar ${k}"><i style="width:${S.stats[k]}%"></i></div></div>`).join("")}</div>`}
@@ -540,16 +708,136 @@ function calendarCard(){const cur=S.calSeason;
  <p class="mut">Solo edita si quieres cambiar algo: tu edición afecta únicamente a ${season} y nunca pisa temporadas futuras. Fuente de calendarios reales 2011-${CAL_LAST_REAL}: API abierta Jolpica (sucesora de Ergast).</p></div>`}
 function vCalendario(){return calendarCard()}
 let newsFilter="Todas";
+function newsSeasonSet(y){newsSeason=y;render()}
 function vNoticias(){const cats=["Todas","Paddock","Mercado","Prensa","Carrera","Equipo"];
- const list=(S.news||[]).filter(n=>newsFilter==="Todas"||n.cat===newsFilter);
+ const list=(S.news||[]).filter(n=>(newsFilter==="Todas"||n.cat===newsFilter)&&(newsSeason===null||+String(n.d).slice(0,4)===newsSeason||(newsSeason===2011&&n.d<"2011-01-01")));
  return `<div class="card"><div class="phase">Actualidad · ${fmtD(S.date)}</div><h2>Noticias del paddock</h2>
- <p class="mut">Lo que se mueve en la F1 de tu historia, semana a semana: mercado, prensa, carreras y reacciones a tus palabras. Se genera al pasar semanas y tras cada GP.</p>
- <div class="seg">${cats.map(c=>`<button class="btn ${newsFilter===c?"act":""}" onclick="newsFilter='${c}';render()">${c}</button>`).join("")}</div>
- ${list.length?list.slice(0,60).map(n=>`<div class="newsitem ${n.read?"":"unread"}"><span class="newscat ${esc(n.cat)}">${esc(n.cat)}</span><span class="sub">${fmtD(n.d)}</span>${n.read?"":'<span class="unreadtag">Nuevo</span>'}<h3>${esc(n.t)}</h3><div class="mut">${esc(n.b)}</div></div>`).join(""):`<p class="mut">Aún no hay noticias de esta categoría. Pasa una semana y el paddock se moverá.</p>`}
+ <p class="mut">Lo que se mueve en la F1 de tu historia, semana a semana: mercado, prensa, carreras, acontecimientos reales de cada año y reacciones a tus palabras.</p>
+ <div class="seg"><button class="btn ${newsTab==="todas"?"act":""}" onclick="newsTab='todas';render()">Noticias</button>
+ <button class="btn ${newsTab==="espanoles"?"act":""}" onclick="newsTab='espanoles';render()">Españoles en parrilla</button></div>
+ ${seasonSeg(newsSeason===null?S.calSeason:newsSeason,"newsSeasonSet",`<button class="btn ${newsSeason===null?"act":""}" onclick="newsSeason=null;render()">Todas</button>`)}
+ ${newsTab==="espanoles"?vEspanoles():`<div class="seg">${cats.map(c=>`<button class="btn ${newsFilter===c?"act":""}" onclick="newsFilter='${c}';render()">${c}</button>`).join("")}</div>
+ ${list.length?list.slice(0,60).map(n=>`<div class="newsitem ${n.read?"":"unread"}"><span class="newscat ${esc(n.cat)}">${esc(n.cat)}</span><span class="sub">${fmtD(n.d)}</span>${n.read?"":'<span class="unreadtag">Nuevo</span>'}<h3>${esc(n.t)}</h3><div class="mut">${esc(n.b)}</div></div>`).join(""):`<p class="mut">Aún no hay noticias en esta categoría.</p>`}`}
  </div>`}
+/* ===== Agente y opiniones de los pilotos españoles ===== */
+const SPANISH=["Fernando Alonso","Jaime Alguersuari","Pedro de la Rosa","Carlos Sainz","Roberto Merhi"];
+function spanishDrivers(season){
+ const grid=gridForSeason(season);const out=[];
+ for(const t of grid.teams)for(const d of t.slice(1))if(SPANISH.includes(d))out.push({name:d,team:t[0]});
+ if(season===2011&&!out.some(x=>x.name==="Pedro de la Rosa"))out.push({name:"Pedro de la Rosa",team:"Sauber F1 Team · reserva"});
+ if(season===2012&&!out.some(x=>x.name==="Jaime Alguersuari"))out.push({name:"Jaime Alguersuari",team:"reserva"});
+ return out}
+function spanishOpinion(){
+ const season=S.calSeason,grid=gridForSeason(season),st=seasonStats(season);
+ const drivers=spanishDrivers(season).filter(d=>d.name!==grid.teammate||true);
+ if(!drivers.length)return null;
+ const who=drivers[(S.week*2+S.date.charCodeAt(9))%drivers.length];
+ const last=S.gps.filter(g=>(g.season||2011)===season).slice(-1)[0];
+ const me=last&&last.r.find(x=>x[1].includes("Sousa"));
+ const du=duelSeason(season,grid.teammate);
+ let t,b;
+ if(who.name==="Fernando Alonso"){
+  t="Alonso, sobre Sousa: «Está haciendo el camino correcto»";
+  b=st.pts>0?`«Ya ha puntuado con ${grid.sousaTeam} y eso, viniendo de Hispania, dice mucho. Que siga trabajando así, sin prisa y sin ruido.» Alonso también avisa de que el campeonato ${season} se decidirá en los detalles.`
+   :me?`«El resultado de ${last.name} no cuenta toda la historia. Con ese coche, cada domingo cerca de los puntos es un paso. Le conozco: tiene cabeza.»`
+   :`«Su debut con Hispania fue muy duro y aun así acabó carreras y ganó su duelo interno. En ${grid.sousaTeam} puede crecer mucho esta temporada.»`}
+ else if(who.name===grid.teammate){
+  t=who.name+": «Con Sousa empujamos el coche entre los dos»";
+  b=du.n?`«El duelo interno va ${du.r}-${du.n-du.r} en carrera a ${du.r>=du.n-du.r?"su":"mi"} favor. Es rápido y limpio; eso nos hace mejores a los dos y al equipo.»`
+   :`«Compartimos box en ${grid.sousaTeam} y el ambiente es bueno. Los dos queremos lo mismo: llevar este coche a los puntos.»`}
+ else if(who.name==="Pedro de la Rosa"){
+  t="De la Rosa: «Sousa tiene algo que no se entrena»";
+  b=`«Le vi en 2010 con un coche muy difícil y nunca bajó los brazos. Ahora, con ${grid.sousaTeam} y ${grid.teammate} de compañero, tiene el entorno para demostrarlo. España tiene futuro en la parrilla.»`}
+ else if(who.name==="Carlos Sainz"){
+  t="Sainz, sobre Sousa y el campeonato";
+  b=`«Es un orgullo compartir parrilla con otro español peleando en la zona media. El campeonato ${season} está apretadísimo y cada punto de ${grid.sousaTeam} cuenta.»`}
+ else{
+  t=who.name+", sobre la temporada de Sousa";
+  b=`«Lo que está haciendo con ${grid.sousaTeam} tiene mérito. En España seguimos su temporada carrera a carrera.»`}
+ return{d:S.date,season,who:who.name,team:who.team,t,b}}
+function maybeSpanishOpinion(force){
+ S.spanish=S.spanish||[];
+ if(!force&&S.week%3!==1)return;
+ const op=spanishOpinion();if(!op)return;
+ if(S.spanish[0]&&S.spanish[0].d===op.d&&S.spanish[0].who===op.who)return;
+ S.spanish.unshift(op);if(S.spanish.length>40)S.spanish.length=40;
+ addNews("Prensa",op.t,op.b)}
+function agentContext(){
+ const grid=gridForSeason(S.calSeason),st=seasonStats(S.calSeason),gp=nextGP();
+ return{grid,st,gp,pts:st.pts,pos:st.pos,mate:grid.teammate,team:grid.sousaTeam}}
+function agentReply(txt){
+ const n=normTxt(txt),c=agentContext();const h=hashTxt(txt+S.week);
+ const pick=a=>a[h%a.length];
+ let reply,effect=null;
+ if(/(hola|buenas|que tal|hey)\b/.test(n)&&txt.length<40)
+  reply=pick([`Hola, Jose. Aquí estoy. Estamos en ${fmtD(S.date)}, con ${c.team} y ${c.mate} de compañero. ¿Qué te ronda la cabeza?`,
+   `Buenas. Antes de nada: ${S.signed?"contrato firmado con Toro Rosso":"la firma de Faenza sigue pendiente"} y el próximo GP es ${c.gp?c.gp.name:"—"}. Cuéntame.`]);
+ else if(/(williams|oferta|explora|escuchar|otro equipo|fichar|mercado|rumor)/.test(n)){
+  const w=S.market.find(x=>x.team.includes("Williams"));
+  if(w&&!/explorando/.test(w.status)){w.status="Interés sin oferta · tu agente lo explora en silencio";
+   addNews("Mercado","El agente de Sousa escucha el mercado","El entorno de Sousa no cierra puertas y escucha en silencio, aunque su contrato con "+c.team+" sigue vigente.");
+   diary("Agente","Jose pidió explorar el mercado: «"+txt+"». Su agente escucha en silencio, sin oferta formal.");
+   effect={rep:2,conf:-2}}
+  reply=`Vale, lo exploro en silencio, sin que salga tu nombre. Williams sigue interesado pero sin oferta formal, y tu contrato con ${c.team} ${S.calSeason===2011?"es 2011-2012":"sigue vigente"}: eso nos da fuerza. Si aparece algo serio, lo hablamos antes de mover un dedo. Y en el box, ni una palabra de esto.`}
+ else if(/(contrato|dinero|sueldo|clausula|renovar|firmar)/.test(n))
+  reply=S.signed?`Tu contrato con Toro Rosso es 2011-2012, asiento titular e igualdad de material. Mi trabajo ahora es que el siguiente contrato sea mejor: eso se gana puntuando y ganando el duelo a ${c.mate}, no en los despachos.`
+   :`El contrato 2011-2012 está listo en Faenza: asiento titular, igualdad de material y desarrollo. Mi consejo: firmamos cuanto antes y dejamos de dar aire a los rumores.`;
+ else if(/(companero|alguersuari|buemi|duelo)/.test(n))
+  reply=`Tu compañero es ${c.mate} y Sousa ocupa el asiento de ${c.grid.displaced}, que quedó de reserva. El duelo interno es tu primer examen cada domingo: limpio, sin guerras en el box, pero por delante. Eso es lo que miran los equipos grandes.`;
+ else if(/(objetivo|puntos|podio|ganar|meta)/.test(n))
+  reply=`Tu objetivo declarado es «${S.objective||"aún sin fijar"}». Llevas ${c.pts} puntos en ${S.calSeason}${c.pos?", P"+c.pos+" del Mundial":""}. Mi lectura: ${c.pts>0?"ya puntuaste; ahora toca repetir y defender lo ganado.":"el primer punto lo cambia todo: prensa, equipo y mercado te mirarán distinto."} Paso a paso, sin prometer imposibles.`;
+ else if(/(prensa|entrevista|titular|declarar|microfono)/.test(n))
+  reply=pick([`Con la prensa, tu línea funciona: ambición sin humo y respeto al equipo. Evita criticar el coche en caliente; si algo va mal, me lo dices a mí y lo peleamos dentro.`,
+   `Cada frase tuya queda en el diario y en Noticias, y mueve tu reputación (${S.stats.rep}) y la confianza del equipo (${S.stats.conf}). Di lo que piensas, pero elige el momento.`]);
+ else if(/(coche|ritmo|ingeniero|estrategia|fiabilidad)/.test(n))
+  reply=`Si el coche no da más, lo peleamos dentro: reuniones, datos y prioridades de desarrollo. Fuera, mensaje de equipo. Tu confianza en el box está en ${S.stats.conf} y eso vale décimas en cada parada.`;
+ else if(/(miedo|nervios|presion|ansiedad|mal|deprim|agobio|no puedo|duro)/.test(n))
+  reply=pick([`Escúchame: pasaste de Hispania, sin puntos, a ${c.team} en un año. Nadie te ha regalado nada. Los días duros son parte del oficio; descansa, habla con los tuyos y el domingo, a lo tuyo. Yo me encargo del ruido de fuera.`,
+   `Es normal sentir presión, Jose. Tu moral está en ${S.stats.mor} y tu forma en ${S.stats.forma}: no estás mal, estás en el camino. Si necesitas bajar el ritmo una semana, lo hablamos con el equipo.`]);
+ else if(/(consejo|que hago|que deberia|ayuda|duda)/.test(n))
+  reply=`Mi consejo hoy: ${S.signed?"centrarte en el próximo GP ("+(c.gp?c.gp.name+", "+fmtD(c.gp.date):"sin GP a la vista")+"), ganar el duelo a "+c.mate+" y cuidar la relación con el box. El mercado se mueve solo si tú rindes.":"firmar en Faenza cuanto antes y cerrar el capítulo de rumores. Después, a preparar Australia."}`;
+ else if(/(proximo|australia|carrera|gp|calendario)/.test(n))
+  reply=c.gp?`Próxima cita: ${c.gp.name} en ${c.gp.circuit}, el ${fmtD(c.gp.date)} (en ${weeksTo(c.gp)} semanas). Calendario real de ${S.calSeason}, como pediste. Prepara el circuito en el simulador y llega con la cabeza limpia.`:`No queda GP en el calendario de ${S.calSeason}: toca balance de temporada y preparar el invierno.`;
+ else if(/(gracias|genial|perfecto|bien hecho)/.test(n))
+  reply=pick([`Para eso estoy, Jose. Tú corre; yo me peleo con el resto.`,`Gracias a ti por confiar. Seguimos.`]);
+ else if(/(adios|hasta luego|me voy)/.test(n))
+  reply=`Hablamos cuando quieras, a cualquier hora. Y recuerda: en Historia puedes decir lo que quieras como Sousa; aquí, entre nosotros, sin micrófonos.`;
+ else
+  reply=pick([`Te escucho. Mi lectura, con lo que sé hoy —${c.team}, ${c.mate} de compañero, ${c.pts} puntos en ${S.calSeason} y reputación ${S.stats.rep}— es que vamos por buen camino. Si quieres, lo convertimos en plan: objetivo, prensa o mercado, tú mandas.`,
+   `Entendido. Lo anoto y lo muevo por detrás si hace falta. Mientras, tu trabajo es el de siempre: preparar ${c.gp?"el GP de "+c.gp.name:"la próxima temporada"} y seguir sumando argumentos en la pista.`,
+   `Vale. Sin micrófonos te lo digo claro: lo importante ahora es rendimiento y ambiente en el box. Lo demás —rumores, titulares, futuro— lo gestiono yo.`]);
+ if(effect)apply(effect);
+ return reply}
+function sendAgent(){
+ const el=$("#agentTxt");const txt=el?el.value.trim():"";
+ if(!txt){toast("Escribe a tu agente lo que quieras");if(el)el.focus();return}
+ S.agentChat=S.agentChat||[];
+ S.agentChat.push({d:S.date,who:"me",txt});
+ S.agentChat.push({d:S.date,who:"agent",txt:agentReply(txt)});
+ if(S.agentChat.length>80)S.agentChat=S.agentChat.slice(-80);
+ save();render();
+ const chat=$("#agentChat");if(chat)chat.scrollTop=chat.scrollHeight}
+function vAgente(){
+ S.agentChat=S.agentChat||[];
+ if(!S.agentChat.length)S.agentChat.push({d:S.date,who:"agent",txt:"Hola, Jose. Soy tu agente. Aquí hablamos sin micrófonos, cuando quieras: contrato, mercado, prensa, objetivos o simplemente desahogarte. Tu situación hoy: "+(S.signed?"piloto de Scuderia Toro Rosso 2011-2012, con Jaime Alguersuari de compañero y Buemi de reserva":"acuerdo con Toro Rosso listo para firmar en Faenza, con Alguersuari como compañero asignado y Buemi de reserva")+", y Williams interesado sin oferta formal. ¿Por dónde empezamos?"});
+ const c=agentContext();
+ return `<div class="card hero"><div class="phase">Tu agente · en cualquier momento</div><h2>Agente</h2>
+ <p class="mut">Conversación privada con tu representante, guardada en tu dispositivo. Sabe tu situación real: ${esc(c.team)}, compañero ${esc(c.mate)}, ${c.pts} puntos en ${S.calSeason}${c.gp?", próximo GP "+esc(c.gp.name)+" ("+fmtD(c.gp.date)+")":""}. No bloquea «Pasar semana».</p>
+ <div class="chat" id="agentChat">${S.agentChat.map(m=>`<div class="msg ${m.who==="me"?"me":"agent"}"><div class="sub">${m.who==="me"?"Tú · Sousa":"Tu agente"} · ${fmtD(m.d)}</div>${esc(m.txt)}</div>`).join("")}</div>
+ <label for="agentTxt">Habla con tu agente</label>
+ <textarea id="agentTxt" rows="3" placeholder="Pídele consejo, habla de ofertas, objetivos, prensa…"></textarea>
+ <button class="big" onclick="sendAgent()">Enviar a mi agente</button>
+ <p class="mut">Si le pides explorar una oferta, lo moverá en silencio y puede reflejarse en Mercado y Noticias.</p></div>`}
+function vEspanoles(){
+ const list=(S.spanish||[]).filter(o=>newsSeason===null||o.season===newsSeason);
+ const drivers=spanishDrivers(S.calSeason);
+ return `<p class="mut">Los españoles de la parrilla ${S.calSeason} —${drivers.map(d=>esc(d.name)).join(", ")}— opinan de vez en cuando sobre Sousa y el campeonato, según tus resultados y declaraciones. Son opiniones de tu historia, no citas reales.</p>
+ ${list.length?list.slice(0,30).map(o=>`<div class="newsitem"><span class="newscat Prensa">${esc(o.who)}</span><span class="sub">${fmtD(o.d)} · ${esc(o.team)}</span><h3>${esc(o.t)}</h3><div class="mut">${esc(o.b)}</div></div>`).join("")
+ :`<p class="mut">Aún no hay opiniones registradas. Aparecerán al pasar semanas y tras los GP.</p>`}`}
+
 function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
  let h=`<div class="card hero"><div class="phase">${esc(phase())}</div>
- <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.4</div>
+ <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.5</div>
  <h2 style="font-size:27px">${esc(S.driver)} <span class="tag">#${esc(S.number)}</span><span class="tag">${esc(S.team)}</span></h2>
  <div class="mut"><b>${esc(S.statusLine)}</b><br>Próximo paso: ${esc(S.nextStep)}<br>
  Compañero: ${esc(S.teammate)}${gp?` · Próximo GP: <b>${esc(gp.name)}</b> (${esc(gp.circuit)}, ${fmtD(gp.date)}) · <b>En ${wk} semana${wk===1?"":"s"}</b>`:" · Temporada completada"}${S.objective?`<br>Objetivo 2011: <b>${esc(S.objective)}</b>`:""}</div>
@@ -562,10 +850,12 @@ function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
   <button class="btn" onclick="skipRaceWeek()">Cerrar semana sin registrar</button></div>`}
  else if(S.event)h+=eventCard(S.event);
  else h+=`<div class="card"><div class="phase">Semana libre</div><h2>Sin nada pendiente</h2><p class="mut">Cuando quieras, pasa a la semana siguiente con el botón de abajo.</p></div>`;
- h+=`<div class="cols"><div class="card"><h3>Parrilla 2011</h3>
-  <p class="mut">${S.signed?"Piloto de <b>Scuderia Toro Rosso</b> con el dorsal #"+esc(S.number)+".":"Acuerdo con <b>Scuderia Toro Rosso</b> aceptado, firma pendiente en Faenza."}
-  Compañero 2011: <b>${esc(S.teammate2011||"sin confirmar")}</b>. No se inventa ningún nombre: anótalo en el Panel cuando se anuncie.</p>
-  <div class="checker"></div><p class="mut">2010 cerrado: 19 GP, 0 puntos, mejor carrera P13 en Mónaco, duelos con Chandhok 7-12 en clasificación y 12-7 en carrera. Button campeón con 270 puntos.</p></div>
+ const grid=gridForSeason(S.calSeason);
+ h+=`<div class="cols"><div class="card"><h3>Parrilla real ${S.calSeason}</h3>
+  <p class="mut">${S.signed?"Piloto de <b>"+esc(grid.sousaTeam)+"</b> con el dorsal #"+esc(S.number)+".":"Acuerdo con <b>Scuderia Toro Rosso</b> aceptado, firma pendiente en Faenza."}
+  Compañero ${S.calSeason}: <b>${esc(grid.teammate)}</b>. Sousa ocupa el asiento de ${esc(grid.displaced)}, que queda como reserva/fuera en esta historia; el resto de escuderías sigue la parrilla real de ${S.calSeason}.</p>
+  <div class="gridlist">${grid.teams.map(t=>`<div class="gridrow ${t[1].includes("Sousa")?"me":""}"><span class="tcolor" style="background:${teamColor(t[0])}"></span><b>${esc(t[0])}</b><span>${esc(t[1])} · ${esc(t[2])}</span></div>`).join("")}</div>
+  <div class="checker"></div><p class="mut">2010 cerrado y archivado: 19 GP, 0 puntos, mejor carrera P13 en Mónaco, duelos con Chandhok 7-12 en clasificación y 12-7 en carrera. Button campeón con 270 puntos.</p></div>
   <div class="card"><h3>Diario de la historia</h3>${S.diary.length?S.diary.slice(0,30).map(d=>`<div class="news"><div class="sub">${fmtD(d.d)}</div><b>${esc(d.t)}</b><div class="mut">${esc(d.b)}</div></div>`).join(""):`<p class="mut">El diario está vacío. Tu primera decisión, tras Abu Dabi, abrirá la historia.</p>`}</div></div>`;
  const blocked=S.press?"Responde a la rueda de prensa para poder avanzar":S.raceWeek?"Registra el GP (o cierra la semana) para poder avanzar":S.event?"Di algo como Sousa (o elige una respuesta) para poder avanzar":"";
  h+=`<div class="weekbar">${blocked?`<p class="weekhint">${blocked}</p>`:""}<button class="big" ${blocked?"disabled":""} onclick="passWeek()">Pasar semana ▶</button></div>`;
@@ -590,14 +880,47 @@ function sousaStats(){const gps=allGPs();let pts=0,dnf=0,bestR=null,bestQ=null;
  const season=S.gps.some(g=>(g.season||2011)===S.calSeason)?S.calSeason:(S.gps.length?Math.max(...S.gps.map(g=>g.season||2011)):2010);const[drivers]=standings(allGPs().filter(g=>g.season===season));
  const me=drivers.find(d=>d.name.includes("Sousa"));const pos=me?1+drivers.filter(d=>d.pts>me.pts).length:null;
  return{gp:gps.length,pts,dnf,bestR,bestQ,season,pos,seasonPts:me?me.pts:0}}
-function miniMundial(){const season=S.gps.some(g=>(g.season||2011)===S.calSeason)?S.calSeason:(S.gps.length?Math.max(...S.gps.map(g=>g.season||2011)):2010);const[drivers]=standings(allGPs().filter(g=>g.season===season));
+function miniMundial(){const season=panSeason===null?S.calSeason:panSeason;const[drivers]=standings(allGPs().filter(g=>g.season===season));
  const top=drivers.slice(0,5);const me=drivers.find(d=>d.name.includes("Sousa"));
  const rows=top.concat(me&&!top.includes(me)?[me]:[]);
  return `<div class="card"><h3>Mundial ${season} · mini</h3><div class="tscroll"><table><tr><th>Pos</th><th>Piloto</th><th class="num">Vict.</th><th class="num">Pts</th></tr>
  ${rows.map(d=>`<tr class="${d.name.includes("Sousa")?"me":""}"><td>${drivers.indexOf(d)+1}</td>
  <td><span class="tcolor" style="background:${teamColor(d.team)}"></span>${esc(d.name)}</td><td>${d.wins}</td><td><b>${d.pts}</b></td></tr>`).join("")}</table></div>
  <p class="mut">Top 5${me&&!top.includes(me)?" y Sousa":""} · detalle completo en Mundial.</p></div>`}
-function vPanel(){const[q,r]=duel(),st=sousaStats(),gp=nextGP(),last=lastGP2011();
+function gridCard(season){
+ const grid=gridForSeason(season);
+ return `<div class="card"><h3>Parrilla real ${season}</h3>
+ <p class="mut">Sousa en <b>${esc(grid.sousaTeam)}</b> junto a <b>${esc(grid.teammate)}</b>, ocupando el asiento de ${esc(grid.displaced)} (reserva/fuera en esta historia). El resto de escuderías, como en la vida real de ${season}.</p>
+ <div class="gridlist">${grid.teams.map(t=>`<div class="gridrow ${t[1].includes("Sousa")?"me":""}"><span class="tcolor" style="background:${teamColor(t[0])}"></span><b>${esc(t[0])}</b><span>${esc(t[1])} · ${esc(t[2])}</span></div>`).join("")}</div>
+ <p class="mut">Fuente de parrillas reales: API abierta Jolpica (sucesora de Ergast) y Wikipedia.</p></div>`}
+function seasonPanelCard(season){
+ const st=seasonStats(season),info=seasonInfo(season),grid=season===2010?null:gridForSeason(season);
+ const mate=season===2010?"Karun Chandhok":grid.teammate;
+ const du=duelSeason(season,mate);
+ const total=season===2010?19:calForSeason(season,S.calEdits).length;
+ return `<div class="card"><div class="phase">${season===2010?"Archivo · temporada cerrada":season===S.calSeason?"Temporada en curso":"Temporada "+season}</div>
+ <h3>Temporada ${season}${season===2010?" · Hispania Racing F1 Team":" · "+esc(grid.sousaTeam)}</h3>
+ <div class="grid">
+ <div class="stat"><span>GP disputados</span><b>${st.gps.length} / ${total}</b></div>
+ <div class="stat"><span>Puntos</span><b>${st.pts}</b></div>
+ <div class="stat"><span>Posición Mundial</span><b>${st.pos?"P"+st.pos:"—"}</b></div>
+ <div class="stat"><span>Mejor carrera</span><b>${st.bestR?"P"+st.bestR.pos:"—"}</b><span>${st.bestR?esc(st.bestR.gp):""}</span></div>
+ <div class="stat"><span>Mejor clasificación</span><b>${st.bestQ?"P"+st.bestQ.pos:"—"}</b><span>${st.bestQ?esc(st.bestQ.gp):""}</span></div>
+ <div class="stat"><span>Abandonos (DNF)</span><b>${st.dnf}</b></div>
+ <div class="stat"><span>Victorias / podios</span><b>${st.wins} / ${st.podiums}</b></div>
+ <div class="stat"><span>Compañero</span><b style="font-size:17px">${esc(mate)}</b></div></div>
+ <h3 style="margin-top:16px">Duelo ${season} con ${esc(mate)}</h3>
+ ${du.n?`<div class="mut">Clasificación · Sousa ${du.q} — ${du.n-du.q} ${esc(mate.split(" ").slice(-1)[0])}</div><div class="duelbar"><i class="a" style="width:${du.q/du.n*100}%"></i><i class="b" style="width:${(du.n-du.q)/du.n*100}%"></i></div>
+ <div class="mut">Carrera · Sousa ${du.r} — ${du.n-du.r} ${esc(mate.split(" ").slice(-1)[0])}</div><div class="duelbar"><i class="a" style="width:${du.r/du.n*100}%"></i><i class="b" style="width:${(du.n-du.r)/du.n*100}%"></i></div>`
+ :`<p class="mut">Aún sin GP registrados en ${season}: el duelo empezará con la primera carrera.</p>`}
+ ${season===2010?`<p class="mut">2010 cerrado tal como estaba: Button campeón con 270 puntos, McLaren constructores con 503 y Sousa sin puntos en su debut. Resultados, Mundial y crónicas quedan archivados para revisarlos cuando quieras.</p>`
+ :`<p class="mut"><b>Objetivo ${season}:</b> ${esc(info.objective||(season===2011&&S.objective)||"aún sin fijar")}<br>
+ <b>Contrato/estado:</b> ${esc(S.statusLine)}<br><b>Próximo paso:</b> ${esc(S.nextStep)}</p>
+ ${info.quotes&&info.quotes.length?`<h3>Tus frases destacadas ${season}</h3>${info.quotes.slice(0,5).map(q=>`<div class="quote"><div class="sub">${fmtD(q.d)}</div>«${esc(q.txt)}»</div>`).join("")}`:`<p class="mut">Lo que digas en el campo de texto de Historia quedará aquí como frases destacadas de ${season}.</p>`}`}
+ </div>`}
+function vPanel(){
+ if(panSeason===null)panSeason=S.calSeason;
+ const season=panSeason,gp=nextGP(),last=lastGP2011();
  const lastTxt=last?`${esc(last.name)} ${last.season||2011} · Sousa P${esc((last.r.find(x=>x[1].includes("Sousa"))||["?"])[0])}`:"Abu Dabi 2010 · Sousa P15 (despedida de Hispania)";
  return `<div class="card hero"><div class="phase">Panel · ${esc(phase())}</div><h2>Ficha de piloto</h2>${statsCards()}
  <div class="grid">
@@ -605,21 +928,16 @@ function vPanel(){const[q,r]=duel(),st=sousaStats(),gp=nextGP(),last=lastGP2011(
  <div><label>Dorsal</label><input type="number" value="${esc(S.number)}" onchange="S.number=this.value;save();render()"></div>
  <div><label>Equipo</label><input value="${esc(S.team)}" onchange="S.team=this.value;save();render()"></div>
  <div><label>Compañero actual</label><input value="${esc(S.teammate)}" onchange="S.teammate=this.value;save();render()"></div>
- <div><label>Compañero 2011 (sin confirmar hasta que lo pongas)</label><input value="${esc(S.teammate2011)}" placeholder="Por confirmar" onchange="setTeammate2011(this.value)"></div>
- <div><label>Objetivo 2011</label><input value="${esc(S.objective)}" placeholder="Aún sin fijar" onchange="S.objective=this.value;save();render()"></div></div>
+ <div><label>Compañero 2011 (Alguersuari por defecto; editable)</label><input value="${esc(S.teammate2011)}" onchange="setTeammate2011(this.value)"></div>
+ <div><label>Objetivo 2011</label><input value="${esc(S.objective)}" placeholder="Aún sin fijar" onchange="S.objective=this.value;seasonInfo(2011).objective=this.value;save();render()"></div></div>
  <label>Estado</label><input value="${esc(S.statusLine)}" onchange="S.statusLine=this.value;save()">
- <label>Próximo paso</label><input value="${esc(S.nextStep)}" onchange="S.nextStep=this.value;save()"></div>
- <div class="card"><h3>Estadísticas de carrera</h3><div class="grid">
- <div class="stat"><span>GP disputados</span><b>${st.gp}</b></div>
- <div class="stat"><span>Puntos totales</span><b>${st.pts}</b></div>
- <div class="stat"><span>Posición Mundial ${st.season}</span><b>${st.pos?"P"+st.pos:"—"}</b><span>${st.seasonPts} pts esta temporada</span></div>
- <div class="stat"><span>Mejor carrera</span><b>P${st.bestR?st.bestR.pos:"—"}</b><span>${st.bestR?esc(st.bestR.gp):""}</span></div>
- <div class="stat"><span>Mejor clasificación</span><b>P${st.bestQ?st.bestQ.pos:"—"}</b><span>${st.bestQ?esc(st.bestQ.gp):""}</span></div>
- <div class="stat"><span>Abandonos (DNF)</span><b>${st.dnf}</b></div></div>
- <h3 style="margin-top:16px">Duelo 2010 con Chandhok</h3>
- <div class="mut">Clasificación · Sousa ${q} — ${19-q} Chandhok</div><div class="duelbar"><i class="a" style="width:${q/19*100}%"></i><i class="b" style="width:${(19-q)/19*100}%"></i></div>
- <div class="mut">Carrera · Sousa ${r} — ${19-r} Chandhok</div><div class="duelbar"><i class="a" style="width:${r/19*100}%"></i><i class="b" style="width:${(19-r)/19*100}%"></i></div>
- <p class="mut"><b>Próximo paso:</b> ${esc(S.nextStep)}<br><b>Último GP:</b> ${lastTxt}${gp?`<br><b>Próximo GP:</b> ${esc(gp.name)} (${esc(gp.circuit)}, ${fmtD(gp.date)}) · En ${weeksTo(gp)} semanas`:""}</p></div>
+ <label>Próximo paso</label><input value="${esc(S.nextStep)}" onchange="S.nextStep=this.value;save()">
+ <p class="mut"><b>Último GP:</b> ${lastTxt}${gp?`<br><b>Próximo GP:</b> ${esc(gp.name)} (${esc(gp.circuit)}, ${fmtD(gp.date)}) · En ${weeksTo(gp)} semanas`:""}</p></div>
+ <div class="card"><h3>Información por temporada</h3>
+ <p class="mut">Cada temporada tiene su apartado: 2010 queda archivada tal como estaba y ${S.calSeason} se actualiza según pasan las carreras y según lo que digas en Historia.</p>
+ ${seasonSeg(season,"panSeasonSet")}</div>
+ ${seasonPanelCard(season)}
+ ${season>2010?gridCard(season):""}
  ${miniMundial()}
  <div class="card"><h3>Copia de seguridad</h3>
  <p class="mut">Tus datos viven en este dispositivo/navegador, como en Míster. Exporta una copia para moverla a otro móvil u ordenador; al importar se te pedirá confirmación antes de sustituir tu progreso.</p>
@@ -627,8 +945,9 @@ function vPanel(){const[q,r]=duel(),st=sousaStats(),gp=nextGP(),last=lastGP2011(
  <label class="btn" style="text-align:center;margin:0">Importar copia<input type="file" accept=".json,application/json" style="display:none" onchange="importCopy(this)"></label></div>
  <div class="checker"></div>
  <button class="btn danger" onclick="resetAll()">Reiniciar historia</button>
- <p class="mut">Versión instalable v1.4 · Habla como Sousa con texto libre · Noticias del paddock · Calendario real temporada tras temporada (2011-2026) · Lector de capturas en el dispositivo (Tesseract.js, gratuito y abierto). Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en tu dispositivo.</p></div>`}
-function setTeammate2011(v){S.teammate2011=v.trim();if(S.signed)S.teammate=S.teammate2011||"Por confirmar";save();render()}
+ <p class="mut">Versión instalable v1.5 · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Habla como Sousa con texto libre · Noticias del paddock · Calendario real 2011-2026 · Lector de capturas en el dispositivo. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
+function panSeasonSet(y){panSeason=y;render()}
+function setTeammate2011(v){S.teammate2011=v.trim()||"Jaime Alguersuari";if(S.signed)S.teammate=S.teammate2011;save();render()}
 function resetAll(){if(confirm("¿Reiniciar la historia desde el 15 nov 2010? Se borrará tu progreso en este dispositivo.")){localStorage.removeItem("f1carrera-v1");load();draft=null;resOpen=null;save();render();toast("Historia reiniciada: 15 nov 2010")}}
 function exportCopy(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="f1-modo-carrera-copia.json";a.click()}
 function importCopy(input){const f=input.files[0];if(!f)return;f.text().then(t=>{let data;try{data=JSON.parse(t)}catch(e){toast("La copia no es válida");return}
@@ -643,11 +962,11 @@ function towerTable(g,kind){
  ${g.r.map(r=>`<tr class="${String(r[1]).includes("Sousa")?"me":""}"><td><b>${esc(r[0])}</b></td>
  <td><span class="tcolor" style="background:${teamColor(raceTeam(g,r))}"></span>${esc(r[1])}</td><td class="col-team">${esc(raceTeam(g,r))}</td>
  <td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td><td class="num col-best">${esc(fmtTime(r[4]))}</td><td class="num">${esc(fmtTime(r[5]))}</td><td class="num"><b>${esc(r[6])}</b></td></tr>`).join("")}</table></div>`}
-function vResultados(){const seasons=[...new Set(allGPs().map(g=>g.season))].sort();
- if(!seasons.includes(resSeason))resSeason=seasons[seasons.length-1];
+function vResultados(){const seasons=[];for(let y=2010;y<=Math.max(S.calSeason,2011);y++)seasons.push(y);
+ if(resSeason===null||!seasons.includes(resSeason))resSeason=S.calSeason;
  const gps=allGPs().filter(g=>g.season===resSeason);
  let h=`<div class="card"><h2>Resultados</h2><p class="mut">Temporada 2010 completa desde tus capturas, con crónica completa por GP. Los GP que registres aparecerán en su temporada. Toca una tarjeta para abrir la torre de tiempos.</p>
- <div class="seg">${seasons.map(y=>`<button class="btn ${resSeason===y?"act":""}" onclick="resSeason=${y};resOpen=null;render()">${y}</button>`).join("")}</div></div>`;
+ ${seasonSeg(resSeason,"resSeasonSet")}</div>`;
  if(!gps.length)h+=`<div class="card"><p class="mut">Aún no hay GP registrados en ${resSeason}. Añade el primero desde «Añadir GP».</p></div>`;
  gps.forEach((g,i)=>{const meQ=g.q.find(x=>x[1].includes("Sousa")),meR=g.r.find(x=>x[1].includes("Sousa"));
   const dnf=meR&&String(meR[5]).toUpperCase()==="DNF";const open=resOpen===resSeason+"-"+i;
@@ -665,14 +984,15 @@ function vResultados(){const seasons=[...new Set(allGPs().map(g=>g.season))].sor
    <button class="btn danger" onclick="deleteGP(${g.idx})">Borrar GP</button></div>`:`<p class="mut">GP precargado desde tus capturas de 2010.</p>`}
    </div>`:""}</div>`});
  return h}
+function resSeasonSet(y){resSeason=y;resOpen=null;render()}
 function deleteGP(i){const g=S.gps[i];if(!g)return;if(!confirm("¿Borrar el GP «"+g.name+"»?"))return;
  S.gps.splice(i,1);resOpen=null;save();render();toast("GP borrado")}
-function vMundial(){const seasons=[...new Set(allGPs().map(g=>g.season).concat([S.calSeason]))].sort();
- if(munSeason===null||!seasons.includes(munSeason))munSeason=S.gps.some(g=>(g.season||2011)===S.calSeason)?S.calSeason:(S.gps.length?Math.max(...S.gps.map(g=>g.season||2011)):2010);
+function vMundial(){const seasons=[];for(let y=2010;y<=Math.max(S.calSeason,2011);y++)seasons.push(y);
+ if(munSeason===null||!seasons.includes(munSeason))munSeason=S.calSeason;
  const gps=allGPs().filter(g=>g.season===munSeason);const[drivers,teams]=standings(gps);
  const rows=munTab==="pilotos"?drivers:teams;const leader=rows[0]?rows[0].pts:0;
  return `<div class="card"><h2>Mundial ${munSeason}</h2>
- <div class="seg">${seasons.map(y=>`<button class="btn ${munSeason===y?"act":""}" onclick="munSeason=${y};render()">${y}</button>`).join("")}
+ ${seasonSeg(munSeason,"munSeasonSet")}<div class="seg">
  <button class="btn ${munTab==="pilotos"?"act":""}" onclick="munTab='pilotos';render()">Pilotos</button>
  <button class="btn ${munTab==="constructores"?"act":""}" onclick="munTab='constructores';render()">Constructores</button></div>
  ${gps.length?`<div class="tscroll"><table class="mundial"><tr><th>Pos</th><th>${munTab==="pilotos"?"Piloto":"Equipo"}</th><th class="num">Vict.</th><th class="num col-extra">Podios</th><th class="num col-extra">Mejor</th><th class="col-extra" style="min-width:110px">Respecto al líder</th><th>Dif</th><th>Pts</th></tr>
@@ -683,8 +1003,22 @@ function vMundial(){const seasons=[...new Set(allGPs().map(g=>g.season).concat([
  <td class="num">${i===0?"—":"−"+(leader-d.pts)}</td><td class="num"><b>${d.pts}</b></td></tr>`).join("")}</table></div>
  <p class="mut">Desempates por victorias, podios y mejor posición. ${munSeason===2010?"Button campeón con 270 puntos; Sousa cerró 2010 sin puntos.":""}</p>`
  :`<p class="mut">Aún no hay GP registrados en ${munSeason}. El Mundial aparecerá al guardar tu primer GP.</p>`}</div>`}
-function vMercado(){return `<div class="card"><h2>Mercado y contratos</h2>
- <p class="mut">Estado real de tu futuro: acuerdo con Toro Rosso, interés de Williams sin oferta e Hispania cerrado. Edita, borra o añade equipos; se guarda en tu dispositivo.</p>
+function munSeasonSet(y){munSeason=y;render()}
+function merSeasonSet(y){merSeason=y;render()}
+function vMercado(){
+ if(merSeason===null)merSeason=S.calSeason;
+ const season=merSeason;
+ if(season===2010)return `<div class="card"><h2>Mercado y contratos</h2>${seasonSeg(season,"merSeasonSet")}
+ <p class="mut">Mercado de 2010, archivado tal como estaba:</p>
+ <div class="card marketcard" style="border-left-color:${teamColor("Hispania")}"><h3>Hispania Racing F1 Team</h3><span class="tag">Salida cerrada</span>
+ <p class="mut">Debut en 2010 ocupando el asiento de Bruno Senna, con Chandhok de compañero. 19 GP, 0 puntos, mejor carrera P13 en Mónaco y despedida con P15 en Abu Dabi. No renovó.</p></div>
+ <div class="card marketcard" style="border-left-color:${teamColor("Toro")}"><h3>Scuderia Toro Rosso</h3><span class="tag">Acuerdo aceptado</span>
+ <p class="mut">Rumores desde España y acuerdo aceptado de palabra para 2011-2012 antes de Corea, con la firma pendiente en Faenza tras Abu Dabi.</p></div>
+ <div class="card marketcard" style="border-left-color:${teamColor("Williams")}"><h3>AT&T Williams</h3><span class="tag">Interés sin oferta</span>
+ <p class="mut">Reunión secreta tras Turquía/Canadá y tanteos posteriores, pero nunca una oferta formal ni asiento garantizado.</p></div></div>`;
+ const grid=gridForSeason(season);
+ return `<div class="card"><h2>Mercado y contratos ${season}</h2>${seasonSeg(season,"merSeasonSet")}
+ <p class="mut">Estado real de tu futuro en ${season}: ${esc(grid.sousaTeam)} con ${esc(grid.teammate)} de compañero (Sousa ocupa el asiento de ${esc(grid.displaced)}). Edita, borra o añade equipos; se guarda en tu dispositivo.</p>
  ${S.market.map((m,i)=>`<div class="card marketcard" style="border-left-color:${teamColor(m.team)}">
  <div class="gphead"><h3 style="margin:0"><span class="tcolor" style="background:${teamColor(m.team)}"></span>${esc(m.team)}</h3>
  <span class="tag">${esc(m.status)}</span></div>
@@ -696,15 +1030,21 @@ function vMercado(){return `<div class="card"><h2>Mercado y contratos</h2>
  <button class="btn danger" style="margin-top:10px" onclick="if(confirm('¿Borrar «${esc(m.team)}» del mercado?')){S.market.splice(${i},1);save();render()}">Borrar equipo</button></details></div>`).join("")}
  <button class="btn" onclick="S.market.push({team:'Nuevo equipo',status:'Rumor',note:''});save();render()">+ Añadir equipo</button></div>`}
 /* ===== Lector de capturas en el dispositivo ===== */
-const GRID_BASE=[["Fernando Alonso","Scuderia Ferrari"],["Felipe Massa","Scuderia Ferrari"],["Jenson Button","Vodafone McLaren Mercedes"],["Lewis Hamilton","Vodafone McLaren Mercedes"],["Nico Rosberg","Mercedes GP Petronas"],["Michael Schumacher","Mercedes GP Petronas"],["Sebastian Vettel","Red Bull Racing"],["Mark Webber","Red Bull Racing"],["Rubens Barrichello","AT&T Williams"],["Nico Hülkenberg","AT&T Williams"],["Robert Kubica","Renault F1 Team"],["Vitaly Petrov","Renault F1 Team"],["Adrian Sutil","Force India F1 Team"],["Vitantonio Liuzzi","Force India F1 Team"],["Kamui Kobayashi","BMW Sauber F1 Team"],["Pedro de la Rosa","BMW Sauber F1 Team"],["Heikki Kovalainen","Lotus Racing"],["Jarno Trulli","Lotus Racing"],["Timo Glock","Virgin Racing"],["Lucas di Grassi","Virgin Racing"],["Bruno Senna","Hispania Racing F1 Team"],["Karun Chandhok","Hispania Racing F1 Team"]];
-function gridPreload(){const sousaTeam=S.signed?"Scuderia Toro Rosso":S.team;
- return GRID_BASE.slice(0,14).concat([["Jose Ignacio Sousa",sousaTeam],[S.teammate2011||"Compañero por confirmar","Scuderia Toro Rosso"]],GRID_BASE.slice(14,20),GRID_BASE.slice(20))}
-const DICT=GRID_BASE.concat([["Jose Ignacio Sousa","Scuderia Toro Rosso"],["Jaime Alguersuari","Scuderia Toro Rosso"],["Sébastien Buemi","Scuderia Toro Rosso"]]);
+function dictForSeason(season){
+ const grid=gridForSeason(season);const out=[];
+ for(const t of grid.teams)for(const d of t.slice(1))out.push([d,t[0]]);
+ for(const name of (REAL_SUBS[Math.min(season,2026)]||[]))if(!out.some(x=>x[0]===name))out.push([name,""]);
+ if(season===2011)out.push(["Bruno Senna","Lotus Renault GP"]);
+ return out}
+function gridPreload(season){
+ const grid=gridForSeason(season||(draft&&draft.season)||S.calSeason);
+ const out=[];for(const t of grid.teams)for(const d of t.slice(1))out.push([d,t[0]]);
+ return out}
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=0;j<=n;j++)d[0][j]=j;
  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function matchDriver(line){const L=norm(line);let best=null,bs=1e9;
- for(const[name,team]of DICT){const sur=norm(name.split(" ").slice(-1)[0]);const alt=sur==="liuzzi"?"liu":sur;
+ for(const[name,team]of dictForSeason((draft&&draft.season)||S.calSeason)){const sur=norm(name.split(" ").slice(-1)[0]);const alt=sur==="liuzzi"?"liu":sur;
   if(L.includes(sur)||L.includes(alt))return[name,team,0];
   for(const w of L.split(" ")){if(w.length<4)continue;const d=lev(w,sur);if(d<bs){bs=d;best=[name,team,d]}}}
  return bs<=2?best:null}
@@ -742,8 +1082,8 @@ async function readShots(kind,input){const files=[...input.files];if(!files.leng
   fillDraft(kind,rows);
   const s3=$("#ocrStatus");if(s3)s3.textContent=`${rows.length} pilotos leídos. Revisa y corrige lo que haga falta antes de guardar.`;
  }catch(e){fillDraft(kind,[]);const s4=$("#ocrStatus");
-  if(s4)s4.textContent="No se pudo leer (¿sin conexión la primera vez?). Rellena la tabla a mano: viene precargada con la parrilla, sin presuponer compañero 2011."}}
-function blankRows(kind){return gridPreload().map(([name,team],i)=>kind==="q"
+  if(s4)s4.textContent="No se pudo leer (¿sin conexión la primera vez?). Rellena la tabla a mano: viene precargada con la parrilla, con la parrilla real precargada."}}
+function blankRows(kind){return gridPreload(draft?draft.season:S.calSeason).map(([name,team],i)=>kind==="q"
  ?{pos:i+1,name,team,tyre:"S",time:"",dif:""}
  :{pos:i+1,name,team,start:i+1,stops:1,best:"",time:"",pts:PTS[i]||0})}
 function newDraft(){const gp=S.cal.find(g=>g.name===S.raceWeek)||nextGP()||S.cal[0]||{name:"GP",circuit:""};
@@ -755,11 +1095,11 @@ function fillDraft(kind,rows){if(!draft)draft=newDraft();
  else rows.sort((a,b)=>((a.pos||99)-(b.pos||99))||((a.ord||0)-(b.ord||0)));
  let seq=(kind==="q"&&rows.length&&Math.min(...rows.map(r=>parseFloat((r.dif||"+9").slice(1))||9))>0.05)?1:0;
  for(const r of rows){let idx=(kind==="q"&&r.time)?seq:(r.pos?r.pos-1:base.findIndex(b=>b.name===r.name));seq++;
-  if(idx<0||idx>23||used.has(idx))idx=base.findIndex((b,i)=>!used.has(i)&&b.name===r.name);
+  if(idx<0||idx>=base.length||used.has(idx))idx=base.findIndex((b,i)=>!used.has(i)&&b.name===r.name);
   if(idx<0)idx=base.findIndex((b,i)=>!used.has(i));if(idx<0)continue;used.add(idx);
   base[idx]={...base[idx],...r,pos:idx+1}}
  const present=new Set(base.filter((b,i)=>used.has(i)).map(b=>b.name));
- const missing=gridPreload().filter(([n])=>!present.has(n));
+ const missing=gridPreload(draft.season).filter(([n])=>!present.has(n));
  base.forEach((b,i)=>{if(!used.has(i)&&missing.length){const[n,t]=missing.shift();b.name=n;b.team=t}});
  draft[kind]=base;render()}
 function fillFromLast(){if(!draft)draft=newDraft();
@@ -784,7 +1124,7 @@ function addRow(kind){const n=draft[kind].length+1;
 function vAdd(){if(!draft)draft=newDraft();
  const thumbHtml=k=>thumbs[k].length?`<div class="thumbs">${thumbs[k].map(u=>`<img src="${u}" alt="Captura">`).join("")}</div>`:"";
  return `<div class="card"><h2>Añadir GP desde capturas</h2>
- <p class="mut">Sube las dos mitades de clasificación y las dos de carrera, como siempre. El lector trabaja en tu dispositivo, reconoce a los pilotos y ordena la tabla; tú solo revisas y corriges antes de guardar. La parrilla precargada no presupone compañero 2011${S.signed?" y Sousa ya figura en Scuderia Toro Rosso":""}.</p>
+ <p class="mut">Sube las dos mitades de clasificación y las dos de carrera, como siempre. El lector trabaja en tu dispositivo, reconoce a los pilotos y ordena la tabla; tú solo revisas y corriges antes de guardar. La parrilla precargada es la real de la temporada, con Sousa y su compañero asignado${S.signed?" y Sousa ya figura en Scuderia Toro Rosso":""}.</p>
  <div class="grid">
  <div><label>Temporada</label><input type="number" value="${esc(draft.season)}" onchange="draft.season=+this.value"></div>
  <div><label>Ronda</label><input type="number" value="${esc(draft.round)}" onchange="draft.round=+this.value"></div>
@@ -821,7 +1161,7 @@ function saveGP(){const errs=validateDraft();
  else{S.gps=S.gps.filter(g=>!(g.name===gp.name&&(g.season||2011)===gp.season));S.gps.push(gp)}
  const me=r.find(x=>x[1].includes("Sousa")),meQ=q.find(x=>x[1].includes("Sousa"));
  const pos=me?+me[0]:24,dnf=me&&String(me[5]).toUpperCase()==="DNF";
- const mateName=S.teammate2011||(q.find(x=>x[2].includes("Toro")&&!x[1].includes("Sousa"))||[])[1]||"";
+ const mateName=gridForSeason(gp.season).teammate;
  const mateR=mateName?r.find(x=>x[1]===mateName):null;
  const total=S.gps.filter(g=>(g.season||2011)===gp.season).reduce((a,g)=>{const x=g.r.find(y=>y[1].includes("Sousa"));return a+(x?+x[6]||0:0)},0);
  const chron=`${gp.name} ${gp.season} en ${gp.circuit||"el circuito"}: Sousa ${dnf?"abandonó (DNF)":"terminó P"+pos} tras salir P${me?me[2]:"?"} (clasificación P${meQ?meQ[0]:"?"}), sumando ${me?me[6]:0} puntos para un total de ${total} en la temporada. Ganó ${(r[0]||[])[1]||""}.${mateR?` Duelo interno: ${mateName} acabó P${mateR[0]}.`:""}${gp.chron?" "+gp.chron:""}`;
@@ -830,16 +1170,16 @@ function saveGP(){const errs=validateDraft();
  S.nextStep=nextGP()?`Preparar el GP de ${nextGP().name} (${nextGP().circuit})`:"Cerrar la temporada y preparar el invierno";
  S.press={gp:gp.name,chron,q:dnf?"Abandono hoy. ¿Qué ha pasado y qué aprendes para la próxima?":pos<=10?"¡Puntos! ¿Qué significa este resultado para ti y para el equipo?":pos<=16?"Cerca de los puntos. ¿Qué faltó hoy?":"Día duro. ¿Qué ha pasado y qué aprendes para la próxima?",
   opts:[["Agradecer al equipo y mirar a la próxima",{conf:5,rep:3}],["Ser ambicioso: quiero más",{rep:5,mor:3,conf:1}],["Asumir la culpa y trabajar",{conf:4,mor:-2}]]};
- draft=null;thumbs.q=[];thumbs.r=[];save();go("historia");toast("GP guardado. Rueda de prensa en Historia.")}
+ maybeSpanishOpinion(true);draft=null;thumbs.q=[];thumbs.r=[];save();go("historia");toast("GP guardado. Rueda de prensa en Historia.")}
 const ICONS={historia:'<path d="M4 19V5"/><path d="M4 5h13l-2.5 3.5L17 12H4"/>',panel:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',
 resultados:'<path d="M5 20V10M12 20V4M19 20v-8"/>',mundial:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',
-calendario:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',mercado:'<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>',noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>',add:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'};
-const VIEWS=[["historia","Historia"],["panel","Panel"],["resultados","Resultados"],["mundial","Mundial"],["calendario","Calendario"],["noticias","Noticias"],["mercado","Mercado"],["add","Añadir GP"]];
+calendario:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',mercado:'<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>',noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>',agente:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',add:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'};
+const VIEWS=[["historia","Historia"],["panel","Panel"],["resultados","Result."],["mundial","Mundial"],["calendario","Calend."],["noticias","Noticias"],["mercado","Mercado"],["agente","Agente"],["add","Añadir"]];
 function go(v){view=v;render();window.scrollTo(0,0);if(v==="noticias"&&(S.news||[]).some(n=>!n.read)){setTimeout(()=>{(S.news||[]).forEach(n=>n.read=1);save();const b=document.querySelector(".navbadge");if(b)b.remove()},1600)}}
-function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.4";
+function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.5";
  $("#nav").innerHTML=VIEWS.map(([k,n])=>`<button class="${view===k?"act":""}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${n}${k==="noticias"&&unreadNews()?`<span class="navbadge">${unreadNews()}</span>`:""}</button>`).join("");
  document.querySelectorAll("body>.weekbar").forEach(e=>e.remove());
- $("#app").innerHTML={historia:vHistoria,panel:vPanel,resultados:vResultados,mundial:vMundial,calendario:vCalendario,noticias:vNoticias,mercado:vMercado,add:vAdd}[view]();
+ $("#app").innerHTML={historia:vHistoria,panel:vPanel,resultados:vResultados,mundial:vMundial,calendario:vCalendario,noticias:vNoticias,mercado:vMercado,agente:vAgente,add:vAdd}[view]();
  const wb=document.querySelector(".weekbar");if(wb)document.body.appendChild(wb);
  if(view==="resultados"&&resOpen){const el=document.querySelector(".gpcard.open");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}}
 render();
