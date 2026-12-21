@@ -1,4 +1,4 @@
-const C='f1-carrera-v1.3';
+const C='f1-carrera-v1.4';
 const F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const FONT='https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700;1,900&display=swap';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled([c.addAll(F),c.add(FONT)])).then(()=>self.skipWaiting()))});
