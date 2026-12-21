@@ -349,15 +349,16 @@ const MARKET0=[
 {team:"Scuderia Toro Rosso",status:"Aceptado · firma pendiente",note:"Acuerdo aceptado para 2011-2012. Contrato listo para formalizar y presentar en Faenza tras las vacaciones; aún no firmado ni anunciado. Sousa ocupará el asiento de Sébastien Buemi, que pasará a reserva, y su compañero será Jaime Alguersuari."},
 {team:"AT&T Williams",status:"Interés sin oferta",note:"Rumores desde España y reunión secreta tras Turquía/Canadá, pero nunca llegó una oferta formal. Queda como puerta abierta si Toro Rosso no cuaja."},
 {team:"Hispania Racing F1 Team",status:"Salida cerrada",note:"Debut en 2010 ocupando el asiento de Bruno Senna. 19 GP, 0 puntos, mejor carrera P13 en Mónaco y despedida con un P15 en Abu Dabi. No renueva."}];
+const KEY_EVENTS=["vacaciones","firma","firma2","presentacion","objetivo","tests1","viaje"];
 const START_EVENT={id:"vacaciones",t:"Vacaciones tras Abu Dabi",b:"Abu Dabi ya es historia: P15 saliendo P22, tu segundo mejor resultado del año tras el P13 de Mónaco, y despedida de Hispania con la cabeza alta. Button es campeón con 270 puntos; tú cierras tu debut con 0 puntos, pero ganando el duelo de carrera a Chandhok 12-7. En el paddock eso se ha notado.\n\nMENSAJE DE TU REPRESENTANTE — «Descansa. Toro Rosso tiene el contrato de 2011-2012 listo para formalizar en Faenza tras las vacaciones. Aún no hay firma ni anuncio, así que de momento, silencio. Williams sigue preguntando, pero sin oferta formal no hay nada que escuchar.»\n\nPRENSA — Kolles, Chandhok, Alonso y De la Rosa te han despedido con buenas palabras. La pregunta que flota en los medios españoles es sencilla: ¿qué puede hacer Sousa con un coche de verdad?",ch:[
 ["Desconectar de verdad",{mor:8,forma:-3},"Apagas el teléfono, vuelves a casa y duermes como no dormías desde febrero. Llegas a diciembre con la cabeza limpia."],
 ["Entrenar suave desde ya",{forma:6,mor:-2},"Gimnasio y cuello desde la primera semana. Tu preparador asiente: en Toro Rosso el listón físico sube."],
 ["Hablar cada día con tu representante",{conf:4,rep:2,mor:-2},"Repasáis cláusulas, calendario y estrategia de anuncio. Faenza percibe a un piloto serio y con las ideas claras."]]};
-function def(){return{version:15,teammate2011:"Jaime Alguersuari",seasonInfo:{2011:{objective:"",quotes:[]}},newsSeq:3,news:[{id:3,d:"2010-11-15",cat:"Mercado",t:"Toro Rosso tiene el contrato de Sousa listo para Faenza",b:"El paddock da por hecho el salto de Jose Ignacio Sousa a Scuderia Toro Rosso para 2011-2012, aunque aún no hay firma ni anuncio oficial. Williams sigue atento por si el acuerdo se tuerce.",read:0},{id:2,d:"2010-11-15",cat:"Prensa",t:"Sousa se despide de Hispania con un P15 en Abu Dabi",b:"El español cerró su debut saliendo P22 y acabando P15, su segundo mejor resultado tras el P13 de Mónaco. Sin puntos, pero ganando el duelo de carrera a Chandhok por 12-7.",read:0},{id:1,d:"2010-11-15",cat:"Paddock",t:"Button, campeón 2010 con 270 puntos",b:"Jenson Button cerró el Mundial por delante de Alonso (251) y Hamilton (233). McLaren se llevó también el de constructores con 503 puntos.",read:0}],date:"2010-11-15",week:0,driver:"Jose Ignacio Sousa",number:98,team:"Hispania Racing F1 Team",teammate:"Karun Chandhok",signed:false,objective:"",
+function def(){return{version:16,teammate2011:"Jaime Alguersuari",seasonInfo:{2011:{objective:"",quotes:[]}},newsSeq:3,news:[{id:3,d:"2010-11-15",cat:"Mercado",t:"Toro Rosso tiene el contrato de Sousa listo para Faenza",b:"El paddock da por hecho el salto de Jose Ignacio Sousa a Scuderia Toro Rosso para 2011-2012, aunque aún no hay firma ni anuncio oficial. Williams sigue atento por si el acuerdo se tuerce.",read:0},{id:2,d:"2010-11-15",cat:"Prensa",t:"Sousa se despide de Hispania con un P15 en Abu Dabi",b:"El español cerró su debut saliendo P22 y acabando P15, su segundo mejor resultado tras el P13 de Mónaco. Sin puntos, pero ganando el duelo de carrera a Chandhok por 12-7.",read:0},{id:1,d:"2010-11-15",cat:"Paddock",t:"Button, campeón 2010 con 270 puntos",b:"Jenson Button cerró el Mundial por delante de Alonso (251) y Hamilton (233). McLaren se llevó también el de constructores con 503 puntos.",read:0}],date:"2010-11-15",week:0,driver:"Jose Ignacio Sousa",number:98,team:"Hispania Racing F1 Team",teammate:"Karun Chandhok",signed:false,objective:"",
 statusLine:"Temporada 2010 cerrada · etapa Hispania terminada",nextStep:"Firmar con Toro Rosso en Faenza tras las vacaciones y preparar 2011",
 stats:{rep:42,mor:72,conf:55,forma:60},diary:[],event:JSON.parse(JSON.stringify(START_EVENT)),
 market:JSON.parse(JSON.stringify(MARKET0)),calSeason:2011,calEdits:{},skipped:[],cal:realCal(2011),
-gps:[],press:null,raceWeek:null,raceSeason:null,flags:{vacaciones:1}}}
+gps:[],press:null,raceWeek:null,raceSeason:null,flags:{vacaciones:1},lastChoiceWeek:0,infoWeek:null}}
 let S;
 function parseCal(cal){if(!Array.isArray(cal)||!cal.length)return def().cal;return cal.map(g=>{if(g.circuit!==undefined)return{name:g.name||"",circuit:g.circuit||"",date:g.date||""};
 const m=String(g.name||"").match(/^(.*?)\s*\((.*)\)\s*$/);return{name:m?m[1]:g.name||"",circuit:m?m[2]:"",date:g.date||""}})}
@@ -371,7 +372,7 @@ function migrate(old){
   d.cal=calForSeason(2011,d.calEdits);if(old.teammate2011&&old.teammate2011.trim())d.teammate2011=old.teammate2011;
   if(old.seasonInfo)d.seasonInfo=old.seasonInfo;return d}
  const d=def();const s=Object.assign(d,old);
- s.version=15;s.driver=old.driver||d.driver;s.number=old.number||98;
+ s.version=16;s.driver=old.driver||d.driver;s.number=old.number||98;
  s.teammate2011=(old.teammate2011&&old.teammate2011.trim())||"Jaime Alguersuari";
  s.seasonInfo=(old.seasonInfo&&typeof old.seasonInfo==="object")?old.seasonInfo:{};
  if(!s.seasonInfo[2011])s.seasonInfo[2011]={objective:old.objective||"",quotes:[]};s.objective=old.objective||"";
@@ -389,7 +390,12 @@ function migrate(old){
  s.statusLine=old.statusLine||(s.signed?"Piloto de Scuderia Toro Rosso · temporada 2011":d.statusLine);
  s.nextStep=old.nextStep||(s.signed?"Preparar la pretemporada 2011 con Toro Rosso":d.nextStep);
  s.stats=Object.assign({},d.stats,old.stats);s.diary=Array.isArray(old.diary)?old.diary:[];s.gps=Array.isArray(old.gps)?old.gps:[];
- s.flags=old.flags||{};s.agentChat=Array.isArray(old.agentChat)?old.agentChat:[];s.spanish=Array.isArray(old.spanish)?old.spanish:[];if(!Array.isArray(s.news)||!s.news.length)s.news=seedNewsFor(s);s.newsSeq=s.news.reduce((a,n)=>Math.max(a,n.id||0),0);return s}
+ s.flags=old.flags||{};s.agentChat=Array.isArray(old.agentChat)?old.agentChat:[];s.spanish=Array.isArray(old.spanish)?old.spanish:[];if(!Array.isArray(s.news)||!s.news.length)s.news=seedNewsFor(s);s.newsSeq=s.news.reduce((a,n)=>Math.max(a,n.id||0),0);
+ s.lastChoiceWeek=(typeof old.lastChoiceWeek==="number")?old.lastChoiceWeek:Math.max(0,(old.week||0)-2);
+ s.infoWeek=old.infoWeek||null;
+ if(s.event&&!KEY_EVENTS.includes(s.event.id))s.event.optional=true;
+ if(s.press)s.press.optional=true;
+ return s}
 function load(){try{S=migrate(JSON.parse(localStorage.getItem("f1carrera-v1")))}catch(e){S=def()}}
 function save(){try{localStorage.setItem("f1carrera-v1",JSON.stringify(S))}catch(e){}}
 load();ensureSeason();save();
@@ -600,7 +606,7 @@ function speakEvent(){const el=$("#freeTxt");const txt=el?el.value.trim():"";
  else if(acts.includes("delaySign")&&/(esperar|pensar|tiempo|duda|no firm|revisar)/.test(n))S.flags.delaySign=1;
  if(acts.includes("listenWilliams")&&/(williams|escuchar|oferta|mercado)/.test(n)){S.flags.listenWilliams=1;const w=S.market.find(x=>x.team.includes("Williams"));if(w)w.status="Interés sin oferta · escuchado en silencio"}
  if(ev.id==="objetivo"&&txt.length>8){S.objective=txt.slice(0,80);seasonInfo(2011).objective=S.objective;S.nextStep="Objetivo 2011: "+S.objective}
- recordQuote(txt,r.intent);diary(ev.t,"Sousa: «"+txt+"» — "+r.react);
+ S.lastChoiceWeek=S.week;recordQuote(txt,r.intent);diary(ev.t,"Sousa: «"+txt+"» — "+r.react);
  addNews(r.cat,r.head,"«"+txt+"» "+r.react);
  S.event=null;save();render();toast(r.react)}
 function speakPress(){const el=$("#pressTxt");const txt=el?el.value.trim():"";
@@ -639,38 +645,55 @@ function weeklyNews(gpRace){
  items.push(["Equipo","Duelo interno en "+S.team,"La comparación entre Sousa y "+gridForSeason(S.calSeason).teammate+" es uno de los termómetros del equipo esta temporada."]);
  for(const it of items.slice(0,4))addNews(it[0],it[1],it[2]);maybeSpanishOpinion(false)}
 
+function infoWeekFrom(t,b){S.infoWeek={d:S.date,t,b:String(b).split("\n\n")[0]};diary(t,String(b).split("\n\n")[0])}
 function passWeek(){
- if(S.event||S.press||S.raceWeek){toast("Resuelve primero lo de esta semana");return}
+ if(S.raceWeek){toast("Juega el GP o cierra la semana sin registrar");return}
+ if(S.event&&!S.event.optional){toast("Este momento sí importa: di algo como Sousa o elige una respuesta");return}
+ if(S.event&&S.event.optional){diary(S.event.t,"Semana de trabajo sin declaraciones: Sousa se centra en el coche y en el próximo GP.");S.event=null}
+ if(S.press){diary("Rueda de prensa · "+S.press.gp,"Sousa pasa de largo ante los micrófonos y se centra en la próxima carrera.");S.press=null}
  S.date=addDays(S.date,7);S.week++;for(const k in S.stats)if(S.stats[k]>85)S.stats[k]--;
  ensureSeason();
  const gp=S.cal.find(g=>g.date>=S.date&&g.date<addDays(S.date,7)&&!doneGP(S.calSeason,g.name));
- if(gp){weeklyNews(gp);S.raceWeek=gp.name;S.raceSeason=S.calSeason;diary("Semana de GP: "+gp.name,"Fin de semana de carrera en "+(gp.circuit||gp.name)+". Juega clasificación y carrera en F1 25 y sube las capturas en «Añadir GP». Tras guardarlo, rueda de prensa.");save();render();return}
+ if(gp){weeklyNews(gp);S.raceWeek=gp.name;S.raceSeason=S.calSeason;S.infoWeek=null;diary("Semana de GP: "+gp.name,"Fin de semana de carrera en "+(gp.circuit||gp.name)+". Juega clasificación y carrera en F1 25 y sube las capturas en «Añadir GP». La rueda de prensa posterior es opcional.");save();render();return}
  const sc=SCRIPT.find(scriptReady);
- if(sc){weeklyNews(null);addNews("Paddock",sc.t,String(sc.b).split("\n\n")[0]);S.flags[sc.id]=1;S.event=JSON.parse(JSON.stringify(sc));save();render();return}
+ if(sc){weeklyNews(null);addNews("Paddock",sc.t,String(sc.b).split("\n\n")[0]);S.flags[sc.id]=1;
+  if(KEY_EVENTS.includes(sc.id)){S.event=JSON.parse(JSON.stringify(sc));S.infoWeek=null}
+  else{S.event=null;infoWeekFrom(sc.t,sc.b)}
+  save();render();return}
  const lastCal=S.cal[S.cal.length-1];
  if(S.calSeason>2011&&lastCal&&S.date>lastCal.date&&!S.flags["fin"+S.calSeason]){S.flags["fin"+S.calSeason]=1;
   S.event={id:"fin"+S.calSeason,t:"Fin de temporada "+S.calSeason,b:"La temporada "+S.calSeason+" se cierra tras "+lastCal.name+". Toca balance: resultados, puntos y objetivo. El invierno traerá mercado, rumores y decisiones, y la próxima temporada llegará con su calendario real.",ch:[["Balance honesto con el equipo",{conf:6,mor:3},"El equipo valora tu lectura de la temporada."],["Exigir un coche mejor",{rep:5,conf:-2},"Ambición pública; el equipo toma nota."],["Descansar y pensar en el futuro",{mor:7,forma:-2},"Vacaciones merecidas antes del siguiente paso."]]};
   weeklyNews(null);save();render();return}
- const ready=POOL.filter(poolReady);const ev=ready[(S.week*7+S.date.charCodeAt(9))%ready.length];
- S.event=JSON.parse(JSON.stringify(ev));weeklyNews(null);save();render()}
+ // Momento ocasional: como mucho uno cada 5 semanas, y opcional
+ if(S.week-(S.lastChoiceWeek||0)>=5){
+  const ready=POOL.filter(poolReady);
+  if(ready.length){const ev=JSON.parse(JSON.stringify(ready[(S.week*7+S.date.charCodeAt(9))%ready.length]));
+   ev.optional=true;S.event=ev;S.lastChoiceWeek=S.week;S.infoWeek=null;weeklyNews(null);save();render();return}}
+ S.event=null;
+ const gp2=nextGP();
+ infoWeekFrom(gp2?"Semana de preparación: "+gp2.name:"Semana de trabajo",
+  gp2?("El equipo prepara el GP de "+gp2.name+" en "+(gp2.circuit||"")+" ("+fmtD(gp2.date)+"). Sin actos ni declaraciones: simulador, datos y a jugar."):"Semana de fábrica y preparación, sin nada que decidir.");
+ weeklyNews(null);save();render()}
+function skipMoment(){if(S.event&&S.event.optional){diary(S.event.t,"Sousa pasa de largo y se centra en el coche.");S.event=null;save();render()}}
+function skipPress(){if(S.press){diary("Rueda de prensa · "+S.press.gp,"Sousa pasa de largo ante los micrófonos y se centra en la próxima carrera.");S.press=null;save();render()}}
 function choose(i){const ev=S.event,c=ev.ch[i];apply(c[1]);
  const act=c[3]||"";
  if(act==="sign")signNow();
  if(act==="delaySign")S.flags.delaySign=1;
  if(act.startsWith("listenWilliams")){S.flags.listenWilliams=1;const w=S.market.find(x=>x.team.includes("Williams"));if(w)w.status="Interés sin oferta · escuchado en silencio"}
  if(act.startsWith("objective:")){S.objective=act.slice(10);seasonInfo(2011).objective=S.objective;S.nextStep="Objetivo 2011: "+S.objective}
- recordQuote(c[0],"respuesta");diary(ev.t,"«"+c[0]+"» — "+c[2]);addNews("Prensa","Sousa: «"+c[0]+"»",c[2]);S.event=null;save();render();toast(c[2])}
+ S.lastChoiceWeek=S.week;recordQuote(c[0],"respuesta");diary(ev.t,"«"+c[0]+"» — "+c[2]);addNews("Prensa","Sousa: «"+c[0]+"»",c[2]);S.event=null;save();render();toast(c[2])}
 function skipRaceWeek(){if(!S.raceWeek)return;S.skipped=S.skipped||[];S.skipped.push(calKey(S.raceSeason||S.calSeason,S.raceWeek));addNews("Carrera","GP de "+S.raceWeek+" sin registrar en la historia de Sousa","La semana de GP se cerró sin resultado registrado; puede añadirse después desde «Añadir GP».");diary("GP no registrado: "+S.raceWeek,"Semana de GP cerrada sin registrar resultado. Puedes añadirlo después desde «Añadir GP».");S.raceWeek=null;S.raceSeason=null;save();render()}
 function statsCards(){const n={rep:"Reputación",mor:"Moral",conf:"Confianza del equipo",forma:"Forma"};
  return `<div class="grid">${Object.keys(n).map(k=>`<div class="stat"><span>${n[k]}</span><b>${S.stats[k]}</b><div class="bar ${k}"><i style="width:${S.stats[k]}%"></i></div></div>`).join("")}</div>`}
-function eventCard(ev){return `<div class="card"><div class="phase">${fmtD(S.date)} · Tu semana</div><h2>${esc(ev.t)}</h2>
+function eventCard(ev){return `<div class="card"><div class="phase">${fmtD(S.date)} · ${ev.optional?"Momento opcional · solo si te apetece":"Momento importante"}</div><h2>${esc(ev.t)}</h2>
  <div class="eventbody">${String(ev.b).split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("")}</div>
  ${speakBox("freeTxt","Di lo que quieras, como Sousa…","speakEvent()")}
- ${suggBox(ev.ch,"choose")}</div>`}
-function pressCard(){const p=S.press;return `<div class="card"><div class="phase">Rueda de prensa · ${esc(p.gp)}</div><h2>Declaraciones tras la carrera</h2>
+ ${suggBox(ev.ch,"choose")}${ev.optional?`<button class="btn" onclick="skipMoment()">Ahora no, a seguir jugando</button>`:""}</div>`}
+function pressCard(){const p=S.press;return `<div class="card"><div class="phase">Rueda de prensa opcional · ${esc(p.gp)}</div><h2>Declaraciones tras la carrera</h2>
  <div class="eventbody"><p>${esc(p.chron||"")}</p><p><b>${esc(p.q)}</b></p></div>
  ${speakBox("pressTxt","Tu declaración ante los micrófonos…","speakPress()")}
- ${suggBox(p.opts,"answerPress")}</div>`}
+ ${suggBox(p.opts,"answerPress")}<button class="btn" onclick="skipPress()">Saltar prensa y seguir</button></div>`}
 function answerPress(i){let txt,eff;
  if(i<0){speakPress();return}else{txt=S.press.opts[i][0];eff=S.press.opts[i][1]}
  apply(eff);diary("Rueda de prensa · "+S.press.gp,"«"+txt+"»");S.press=null;save();render();toast("Declaración registrada")}
@@ -837,7 +860,7 @@ function vEspanoles(){
 
 function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
  let h=`<div class="card hero"><div class="phase">${esc(phase())}</div>
- <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.5</div>
+ <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.6</div>
  <h2 style="font-size:27px">${esc(S.driver)} <span class="tag">#${esc(S.number)}</span><span class="tag">${esc(S.team)}</span></h2>
  <div class="mut"><b>${esc(S.statusLine)}</b><br>Próximo paso: ${esc(S.nextStep)}<br>
  Compañero: ${esc(S.teammate)}${gp?` · Próximo GP: <b>${esc(gp.name)}</b> (${esc(gp.circuit)}, ${fmtD(gp.date)}) · <b>En ${wk} semana${wk===1?"":"s"}</b>`:" · Temporada completada"}${S.objective?`<br>Objetivo 2011: <b>${esc(S.objective)}</b>`:""}</div>
@@ -849,15 +872,32 @@ function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
   <button class="big" onclick="go('add')">Añadir GP desde capturas</button>
   <button class="btn" onclick="skipRaceWeek()">Cerrar semana sin registrar</button></div>`}
  else if(S.event)h+=eventCard(S.event);
- else h+=`<div class="card"><div class="phase">Semana libre</div><h2>Sin nada pendiente</h2><p class="mut">Cuando quieras, pasa a la semana siguiente con el botón de abajo.</p></div>`;
+ else{const iw=S.infoWeek;
+  h+=`<div class="card"><div class="phase">${fmtD(S.date)} · Semana de datos e info</div><h2>${esc(iw?iw.t:"Sin nada que decidir")}</h2>
+  <p class="mut">${esc(iw?iw.b:"Pasa semana cuando quieras: se actualizan noticias, clasificación y cuenta atrás sin pedirte nada.")}</p>
+  <div class="row"><button class="btn" onclick="go('noticias')">Noticias del paddock${unreadNews()?" ("+unreadNews()+" nuevas)":""}</button>
+  <button class="btn" onclick="go('calendario')">Calendario</button><button class="btn" onclick="go('panel')">Panel ${S.calSeason}</button></div></div>`}
  const grid=gridForSeason(S.calSeason);
+ {const first=S.cal[0],seasonGps=S.gps.filter(g=>(g.season||2011)===S.calSeason);
+  const preSeason=first&&S.date<addDays(first.date,-6)&&!seasonGps.length;
+  const st=seasonStats(S.calSeason),du=duelSeason(S.calSeason,grid.teammate);
+  const latest=(S.news||[]).slice(0,3);
+  h+=`<div class="card"><div class="phase">${preSeason?"Comienzo de temporada "+S.calSeason:"Temporada "+S.calSeason+" en marcha"}</div>
+  <h3>${preSeason?"Cuenta atrás: "+esc(first.name)+" en "+weeksTo(first)+" semanas":"A jugar: próximo GP y cómo vas"}</h3>
+  <div class="grid">
+  <div class="stat"><span>Próximo GP</span><b style="font-size:17px">${gp?esc(gp.name):"—"}</b><span>${gp?esc(gp.circuit)+" · "+fmtD(gp.date):"Temporada completada"}</span></div>
+  <div class="stat"><span>Equipo / compañero</span><b style="font-size:17px">${esc(S.team)}</b><span>${esc(grid.teammate)}</span></div>
+  <div class="stat"><span>Objetivo</span><b style="font-size:17px">${esc(S.objective||"Aún sin fijar")}</b><span>${S.signed?"Contrato firmado":"Firma pendiente en Faenza"}</span></div>
+  <div class="stat"><span>Puntos / Mundial</span><b>${st.pts}${st.pos?" · P"+st.pos:""}</b><span>${seasonGps.length} GP registrados · duelo carrera ${du.r}-${du.n-du.r}</span></div></div>
+  ${latest.length?`<h3 style="margin-top:14px">Últimas noticias</h3>${latest.map(n=>`<div class="news"><div class="sub">${fmtD(n.d)} · ${esc(n.cat)}</div><b>${esc(n.t)}</b><div class="mut">${esc(n.b)}</div></div>`).join("")}
+  <button class="btn" onclick="go('noticias')">Ver todas las noticias</button>`:""}</div>`}
  h+=`<div class="cols"><div class="card"><h3>Parrilla real ${S.calSeason}</h3>
   <p class="mut">${S.signed?"Piloto de <b>"+esc(grid.sousaTeam)+"</b> con el dorsal #"+esc(S.number)+".":"Acuerdo con <b>Scuderia Toro Rosso</b> aceptado, firma pendiente en Faenza."}
   Compañero ${S.calSeason}: <b>${esc(grid.teammate)}</b>. Sousa ocupa el asiento de ${esc(grid.displaced)}, que queda como reserva/fuera en esta historia; el resto de escuderías sigue la parrilla real de ${S.calSeason}.</p>
   <div class="gridlist">${grid.teams.map(t=>`<div class="gridrow ${t[1].includes("Sousa")?"me":""}"><span class="tcolor" style="background:${teamColor(t[0])}"></span><b>${esc(t[0])}</b><span>${esc(t[1])} · ${esc(t[2])}</span></div>`).join("")}</div>
   <div class="checker"></div><p class="mut">2010 cerrado y archivado: 19 GP, 0 puntos, mejor carrera P13 en Mónaco, duelos con Chandhok 7-12 en clasificación y 12-7 en carrera. Button campeón con 270 puntos.</p></div>
   <div class="card"><h3>Diario de la historia</h3>${S.diary.length?S.diary.slice(0,30).map(d=>`<div class="news"><div class="sub">${fmtD(d.d)}</div><b>${esc(d.t)}</b><div class="mut">${esc(d.b)}</div></div>`).join(""):`<p class="mut">El diario está vacío. Tu primera decisión, tras Abu Dabi, abrirá la historia.</p>`}</div></div>`;
- const blocked=S.press?"Responde a la rueda de prensa para poder avanzar":S.raceWeek?"Registra el GP (o cierra la semana) para poder avanzar":S.event?"Di algo como Sousa (o elige una respuesta) para poder avanzar":"";
+ const blocked=S.raceWeek?"Juega el GP y registra el resultado (o cierra la semana sin registrar)":(S.event&&!S.event.optional)?"Momento importante: di algo como Sousa o elige una respuesta":"";
  h+=`<div class="weekbar">${blocked?`<p class="weekhint">${blocked}</p>`:""}<button class="big" ${blocked?"disabled":""} onclick="passWeek()">Pasar semana ▶</button></div>`;
  return h}
 function gpCircuit(g){if(g.circuit)return g.circuit;const m=String(g.name||"").match(/\((.*)\)/);return m?m[1]:""}
@@ -945,7 +985,7 @@ function vPanel(){
  <label class="btn" style="text-align:center;margin:0">Importar copia<input type="file" accept=".json,application/json" style="display:none" onchange="importCopy(this)"></label></div>
  <div class="checker"></div>
  <button class="btn danger" onclick="resetAll()">Reiniciar historia</button>
- <p class="mut">Versión instalable v1.5 · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Habla como Sousa con texto libre · Noticias del paddock · Calendario real 2011-2026 · Lector de capturas en el dispositivo. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
+ <p class="mut">Versión instalable v1.6 · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock · Calendario real 2011-2026 · Lector de capturas en el dispositivo. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
 function panSeasonSet(y){panSeason=y;render()}
 function setTeammate2011(v){S.teammate2011=v.trim()||"Jaime Alguersuari";if(S.signed)S.teammate=S.teammate2011;save();render()}
 function resetAll(){if(confirm("¿Reiniciar la historia desde el 15 nov 2010? Se borrará tu progreso en este dispositivo.")){localStorage.removeItem("f1carrera-v1");load();draft=null;resOpen=null;save();render();toast("Historia reiniciada: 15 nov 2010")}}
@@ -1170,13 +1210,15 @@ function saveGP(){const errs=validateDraft();
  S.nextStep=nextGP()?`Preparar el GP de ${nextGP().name} (${nextGP().circuit})`:"Cerrar la temporada y preparar el invierno";
  S.press={gp:gp.name,chron,q:dnf?"Abandono hoy. ¿Qué ha pasado y qué aprendes para la próxima?":pos<=10?"¡Puntos! ¿Qué significa este resultado para ti y para el equipo?":pos<=16?"Cerca de los puntos. ¿Qué faltó hoy?":"Día duro. ¿Qué ha pasado y qué aprendes para la próxima?",
   opts:[["Agradecer al equipo y mirar a la próxima",{conf:5,rep:3}],["Ser ambicioso: quiero más",{rep:5,mor:3,conf:1}],["Asumir la culpa y trabajar",{conf:4,mor:-2}]]};
- maybeSpanishOpinion(true);draft=null;thumbs.q=[];thumbs.r=[];save();go("historia");toast("GP guardado. Rueda de prensa en Historia.")}
+ apply(dnf?{mor:-3,conf:-1}:pos<=10?{rep:4,mor:5,conf:4,forma:2}:pos<=14?{rep:2,mor:2,conf:2}:pos<=18?{mor:1,conf:1}:{mor:-2});
+ if(mateR&&!dnf)apply(pos<+mateR[0]?{conf:2,mor:2}:{mor:-1});
+ maybeSpanishOpinion(true);draft=null;thumbs.q=[];thumbs.r=[];save();go("historia");toast("GP guardado. Prensa opcional en Historia; puedes saltarla y seguir.")}
 const ICONS={historia:'<path d="M4 19V5"/><path d="M4 5h13l-2.5 3.5L17 12H4"/>',panel:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',
 resultados:'<path d="M5 20V10M12 20V4M19 20v-8"/>',mundial:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',
 calendario:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',mercado:'<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>',noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>',agente:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',add:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'};
 const VIEWS=[["historia","Historia"],["panel","Panel"],["resultados","Result."],["mundial","Mundial"],["calendario","Calend."],["noticias","Noticias"],["mercado","Mercado"],["agente","Agente"],["add","Añadir"]];
 function go(v){view=v;render();window.scrollTo(0,0);if(v==="noticias"&&(S.news||[]).some(n=>!n.read)){setTimeout(()=>{(S.news||[]).forEach(n=>n.read=1);save();const b=document.querySelector(".navbadge");if(b)b.remove()},1600)}}
-function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.5";
+function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.6";
  $("#nav").innerHTML=VIEWS.map(([k,n])=>`<button class="${view===k?"act":""}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${n}${k==="noticias"&&unreadNews()?`<span class="navbadge">${unreadNews()}</span>`:""}</button>`).join("");
  document.querySelectorAll("body>.weekbar").forEach(e=>e.remove());
  $("#app").innerHTML={historia:vHistoria,panel:vPanel,resultados:vResultados,mundial:vMundial,calendario:vCalendario,noticias:vNoticias,mercado:vMercado,agente:vAgente,add:vAdd}[view]();
