@@ -7,64 +7,136 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"Titillium Web",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0e14;color:#eef2f7;background-image:radial-gradient(900px 420px at 85% -80px,rgba(225,6,0,.20),transparent 60%),radial-gradient(700px 380px at -10% 30%,rgba(27,80,160,.16),transparent 60%)}
-header{position:sticky;top:0;z-index:20;background:linear-gradient(100deg,#0d1320 55%,#22060a);border-bottom:1px solid #2b3648;padding:10px 16px;display:flex;align-items:center;gap:14px;overflow:hidden}
-header:after{content:"";position:absolute;right:-30px;top:0;bottom:0;width:190px;background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(238,242,247,.07) 14px 20px,transparent 20px 34px);pointer-events:none}
-.lights{display:flex;gap:4px;background:#05070b;padding:7px 8px;border-radius:10px;border:1px solid #232e42}
-.lights i{width:13px;height:13px;border-radius:50%;background:#2a2f3a;display:block;animation:light 2.6s infinite}
+:root{--bg:#0c0e12;--surface:#161a21;--surface2:#1e242e;--line:#262d38;--txt:#f2f4f7;--mut:#9aa7b8;--red:#e10600;--red2:#ff2e24}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Titillium Web",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);background-image:radial-gradient(820px 380px at 88% -90px,rgba(225,6,0,.16),transparent 60%),repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.014) 46px 48px)}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(100deg,#10141b 58%,#20060a);border-bottom:1px solid var(--line);padding:9px 14px;display:flex;align-items:center;gap:12px;overflow:hidden}
+header:after{content:"";position:absolute;right:-24px;top:0;bottom:0;width:170px;background:repeating-linear-gradient(115deg,transparent 0 13px,rgba(242,244,247,.06) 13px 18px,transparent 18px 32px);pointer-events:none}
+.lights{display:flex;gap:3.5px;background:#05070a;padding:6px 7px;border-radius:9px;border:1px solid #222a36;flex:none}
+.lights i{width:11px;height:11px;border-radius:50%;background:#272d38;display:block;animation:light 2.6s infinite}
 .lights i:nth-child(2){animation-delay:.35s}.lights i:nth-child(3){animation-delay:.7s}.lights i:nth-child(4){animation-delay:1.05s}.lights i:nth-child(5){animation-delay:1.4s}
-@keyframes light{0%,18%{background:#2a2f3a;box-shadow:none}30%,72%{background:#e10600;box-shadow:0 0 10px #e10600}84%,100%{background:#22c55e;box-shadow:0 0 10px #22c55e}}
-h1{font-size:20px;margin:0;font-style:italic;font-weight:900;letter-spacing:.3px;line-height:1}h1 b{color:#e10600}
-.sousa98{display:none;font-style:italic;font-weight:900;font-size:26px;letter-spacing:1px}.sousa98 b{color:#e10600}
-.sub{font-size:12.5px;color:#9fb0c3}.kerb{height:9px;background:repeating-linear-gradient(90deg,#e10600 0 26px,#f4f6f8 26px 52px);box-shadow:0 2px 8px rgba(0,0,0,.4)}
-nav{display:flex;gap:6px;padding:10px 12px 4px;max-width:1180px;margin:0 auto}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(23,30,44,.92);color:#c7d2e0;border:1px solid #2b3648;border-radius:13px;padding:8px 4px;font:600 12.5px inherit;cursor:pointer;transition:all .18s}
+@keyframes light{0%,18%{background:#272d38;box-shadow:none}30%,72%{background:var(--red);box-shadow:0 0 9px var(--red)}84%,100%{background:#22c55e;box-shadow:0 0 9px #22c55e}}
+.sousa98{font-style:italic;font-weight:900;font-size:23px;letter-spacing:.5px;line-height:1;flex:none}
+.sousa98 b{color:var(--red)}
+.htitle{min-width:0}
+h1{font-size:17px;margin:0;font-style:italic;font-weight:900;letter-spacing:.3px;line-height:1.05;white-space:nowrap}
+h1 b{color:var(--red)}
+.sub{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kerb{height:8px;background:repeating-linear-gradient(90deg,var(--red) 0 24px,#f4f6f8 24px 48px)}
+nav{display:flex;gap:5px;padding:10px 12px 2px;max-width:1180px;margin:0 auto}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;color:#b9c4d3;border:1px solid transparent;border-radius:11px;padding:8px 2px;font:600 12.5px inherit;cursor:pointer;transition:all .18s}
 nav button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button:hover{border-color:#e10600;transform:translateY(-1px)}nav button.act{background:linear-gradient(120deg,#e10600,#a30400);border-color:#ff3b30;color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(225,6,0,.35)}
-main{max-width:1180px;margin:0 auto;padding:8px 12px 118px;animation:enter .38s ease both}
-@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.card{background:linear-gradient(160deg,rgba(24,33,50,.96),rgba(15,21,33,.96));border:1px solid #26334a;border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:enter .38s ease both}
-.card h2{margin:2px 0 8px;font-style:italic;font-weight:900}.card h3{margin:4px 0 10px;font-style:italic}
+nav button:hover{color:#fff;background:var(--surface2)}
+nav button.act{background:linear-gradient(120deg,var(--red),#a30400);color:#fff;font-weight:700;box-shadow:0 5px 16px rgba(225,6,0,.38)}
+main{max-width:1180px;margin:0 auto;padding:6px 12px 128px;animation:enter .35s ease both}
+body[data-view="historia"] main{padding-bottom:196px}
+@keyframes enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(165deg,var(--surface2),var(--surface) 62%);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 8px 22px rgba(0,0,0,.32);animation:enter .35s ease both}
+.card h2{margin:2px 0 8px;font-style:italic;font-weight:900;font-size:23px;line-height:1.12}
+.card h3{margin:4px 0 10px;font-style:italic;font-size:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.stat{background:#0e1420;border:1px solid #26334a;border-radius:13px;padding:12px}.stat b{font-size:25px;display:block;line-height:1.15}.stat span{font-size:12px;color:#9fb0c3}
-.bar{height:8px;background:#232e42;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#e10600,#ff7a00);border-radius:99px;transition:width .7s ease}
-.big{width:100%;padding:17px;font:italic 900 18px inherit;background:linear-gradient(90deg,#e10600,#ff3b30);border:0;border-radius:16px;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(225,6,0,.4);transition:transform .15s,box-shadow .15s;margin:6px 0}
-.big:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(225,6,0,.5)}.big:disabled{opacity:.45}
-.btn{background:#171e2c;color:#eef2f7;border:1px solid #2b3648;border-radius:999px;padding:9px 15px;font:600 14px inherit;cursor:pointer;transition:all .15s}
-.btn:hover{border-color:#e10600}.btn.act{background:#e10600;border-color:#e10600;color:#fff}.btn.danger:hover{border-color:#ff3b30;color:#ff8a80}
-.choice{display:block;width:100%;text-align:left;margin:9px 0;padding:13px 15px;border-radius:13px;background:#0e1420;color:#eef2f7;border:1px solid #2b3648;cursor:pointer;font:600 15.5px inherit;transition:all .16s}
-.choice:hover{border-color:#e10600;transform:translateX(4px);background:#141d2e}.choice .hint{display:block;font-size:12.5px;color:#ffb199;font-weight:700;margin-top:3px}
-.eventbody p{margin:9px 0;line-height:1.55;color:#dbe4ef}.eventbody p:first-child{font-size:16px}
-table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:7px 6px;border-bottom:1px solid #1e293c;text-align:left;vertical-align:middle}th{color:#9fb0c3;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
-tr.me td{background:rgba(225,6,0,.15);font-weight:700}.tcolor{display:inline-block;width:5px;height:17px;border-radius:3px;margin-right:8px;vertical-align:-3px}
-.tyre{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;border:2.5px solid #888;font-size:11px;font-weight:900;background:#111}
-input,select,textarea{background:#0e1420;color:#eef2f7;border:1px solid #2b3648;border-radius:9px;padding:9px;font:400 14.5px inherit;width:100%}
-input:focus,select:focus,textarea:focus{outline:2px solid rgba(225,6,0,.55);border-color:#e10600}
-label{font-size:12.5px;color:#9fb0c3;display:block;margin:10px 0 4px;font-weight:600}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
-.tag{display:inline-block;padding:3px 10px;border-radius:99px;background:#232e42;font-size:12.5px;margin-right:5px;font-weight:700}
-.checker{height:13px;background:repeating-conic-gradient(#eef2f7 0 25%,#0b0e14 0 50%) 0 0/26px 26px;border-radius:4px;margin:11px 0}
-.mut{color:#9fb0c3;font-size:13.5px;line-height:1.5}.news{border-left:3px solid #e10600;padding:5px 0 5px 13px;margin:13px 0;animation:enter .35s ease both}
-details{margin:6px 0}summary{cursor:pointer;font-weight:700;padding:8px 0}
-.editgrid input{padding:6px;font-size:12.5px;min-width:56px}.editgrid td{padding:3px}
-.toast{position:fixed;left:12px;right:12px;bottom:86px;background:#17301b;border:1px solid #3a6b3a;padding:13px 16px;border-radius:13px;z-index:40;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:enter .3s ease both}
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.seg .btn{flex:0 1 auto}
-.gpcard{cursor:pointer;transition:transform .16s,border-color .16s}.gpcard:hover{transform:translateY(-2px);border-color:#e10600}
+.stat{background:#10141b;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.stat b{font-size:26px;display:block;line-height:1.12;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mut)}
+.bar{height:7px;background:#232b37;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .7s ease;background:linear-gradient(90deg,var(--red),#ff7a00)}
+.bar.rep i{background:linear-gradient(90deg,#2276d2,#38b6ff)}
+.bar.mor i{background:linear-gradient(90deg,#1d9e57,#3ddc84)}
+.bar.conf i{background:linear-gradient(90deg,#e07b00,#ffb300)}
+.bar.forma i{background:linear-gradient(90deg,var(--red),#ff7a00)}
+.big{width:100%;padding:16px 18px;font:italic 900 18px inherit;background:linear-gradient(90deg,var(--red),var(--red2));border:0;border-radius:13px;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(225,6,0,.42);transition:transform .15s,box-shadow .15s,opacity .15s;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 14px) 100%,0 100%)}
+.big:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 28px rgba(225,6,0,.52)}
+.big:active:not(:disabled){transform:scale(.99)}
+.big:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+.weekbar{position:fixed;left:0;right:0;bottom:64px;z-index:29;padding:10px 12px calc(10px);background:linear-gradient(180deg,rgba(12,14,18,0),rgba(12,14,18,.94) 34%);max-width:1180px;margin:0 auto}
+.weekhint{text-align:center;font-size:12.5px;color:#ffb199;font-weight:700;margin:0 0 7px;text-shadow:0 1px 6px #000}
+.btn{background:var(--surface2);color:var(--txt);border:1px solid #303a49;border-radius:999px;padding:9px 16px;font:600 14px inherit;cursor:pointer;transition:all .15s;display:inline-block}
+.btn:hover{border-color:var(--red);color:#fff}
+.btn.act{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 14px rgba(225,6,0,.4)}
+.btn.danger:hover{border-color:var(--red2);color:#ff9d94}
+.choice{display:block;width:100%;text-align:left;margin:9px 0;padding:13px 15px;border-radius:12px;background:#10141b;color:var(--txt);border:1px solid #303a49;border-left:4px solid #303a49;cursor:pointer;font:600 15.5px inherit;transition:all .16s}
+.choice:hover{border-color:var(--red);border-left-color:var(--red);transform:translateX(4px);background:#171d27}
+.choice .hint{display:block;font-size:12.5px;color:#ffb199;font-weight:700;margin-top:3px}
+.eventbody p{margin:9px 0;line-height:1.55;color:#dde5ef}
+.eventbody p:first-child{font-size:16px}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;border-bottom:1px solid #212936;text-align:left;vertical-align:middle}
+th{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.me td{background:rgba(225,6,0,.16);font-weight:700}
+tr.me td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.tcolor{display:inline-block;width:5px;height:17px;border-radius:3px;margin-right:8px;vertical-align:-3px;flex:none}
+.tyre{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;border:2.5px solid #888;font-size:11px;font-weight:900;background:#0c0e12}
+input,select,textarea{background:#10141b;color:var(--txt);border:1px solid #303a49;border-radius:9px;padding:9px 10px;font:400 14.5px inherit;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(225,6,0,.55);border-color:var(--red)}
+label{font-size:12.5px;color:var(--mut);display:block;margin:10px 0 4px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;background:#232b37;font-size:12.5px;margin-right:5px;font-weight:700}
+.checker{height:12px;background:repeating-conic-gradient(#eef2f7 0 25%,#0c0e12 0 50%) 0 0/24px 24px;border-radius:4px;margin:11px 0}
+.mut{color:var(--mut);font-size:13.5px;line-height:1.5}
+.news{border-left:3px solid var(--red);padding:5px 0 5px 13px;margin:13px 0;animation:enter .35s ease both}
+details{margin:6px 0}
+summary{cursor:pointer;font-weight:700;padding:8px 0;color:#c9d4e2}
+summary:hover{color:#fff}
+.editgrid input{padding:6px;font-size:12.5px;min-width:52px}
+.editgrid td{padding:3px}
+.toast{position:fixed;left:12px;right:12px;bottom:150px;background:#15301c;border:1px solid #3a6b3a;padding:13px 16px;border-radius:13px;z-index:40;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:enter .3s ease both}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.seg .btn{flex:0 1 auto}
+.gpcard{cursor:pointer;transition:transform .16s,border-color .16s}
+.gpcard:hover{transform:translateY(-2px);border-color:var(--red)}
 .gphead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
-.posbadge{display:inline-block;background:#232e42;border-radius:9px;padding:4px 10px;font-weight:900;font-style:italic;margin-right:6px}
-.posbadge.hot{background:#e10600;color:#fff}.posbadge.dnf{background:#4a1114;color:#ff9d94}
-.duelbar{height:12px;background:#232e42;border-radius:99px;overflow:hidden;display:flex;margin:6px 0 12px}
-.duelbar i{display:block;height:100%;transition:width .7s ease}.duelbar .a{background:linear-gradient(90deg,#e10600,#ff7a00)}.duelbar .b{background:#3d5a80}
-.marketcard{border-left:6px solid #888}.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.thumbs img{width:110px;height:74px;object-fit:cover;border-radius:10px;border:1px solid #2b3648}
-.hero{position:relative;overflow:hidden}.hero:after{content:"98";position:absolute;right:2px;top:-28px;font-size:128px;font-weight:900;font-style:italic;color:rgba(238,242,247,.055);pointer-events:none}
-.phase{color:#ffb199;font-weight:900;text-transform:uppercase;letter-spacing:1px;font-size:12.5px}
-@media(max-width:799px){nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(11,14,20,.96);backdrop-filter:blur(10px);border-top:1px solid #2b3648;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}nav button{font-size:10.5px;padding:7px 1px;border-radius:11px}}
-@media(min-width:800px){main{padding:14px 20px 70px}h1{font-size:24px}.sousa98{display:block}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.toast{left:auto;right:22px;bottom:22px;max-width:460px}nav button{flex-direction:row;justify-content:center;font-size:14.5px;padding:11px 6px}}
+.posbadge{display:inline-block;background:#232b37;border-radius:9px;padding:4px 10px;font-weight:900;font-style:italic;margin-right:6px;white-space:nowrap}
+.posbadge.hot{background:var(--red);color:#fff}
+.posbadge.dnf{background:#4a1114;color:#ff9d94}
+.duelbar{height:12px;background:#232b37;border-radius:99px;overflow:hidden;display:flex;margin:6px 0 12px}
+.duelbar i{display:block;height:100%;transition:width .7s ease}
+.duelbar .a{background:linear-gradient(90deg,var(--red),#ff7a00)}
+.duelbar .b{background:#3d5a80}
+.marketcard{border-left:6px solid #888}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.thumbs img{width:110px;height:74px;object-fit:cover;border-radius:10px;border:1px solid #303a49}
+.hero{position:relative;overflow:hidden}
+.hero:after{content:"98";position:absolute;right:2px;top:-30px;font-size:128px;font-weight:900;font-style:italic;color:rgba(242,244,247,.05);pointer-events:none}
+.phase{color:#ffb199;font-weight:900;text-transform:uppercase;letter-spacing:1px;font-size:12px}
+.filebtn{display:flex;align-items:center;justify-content:center;gap:8px;background:#10141b;border:1.5px dashed #3a4659;border-radius:12px;padding:15px;font:700 14.5px inherit;color:#c9d4e2;cursor:pointer;text-align:center;margin:4px 0 8px;transition:all .15s}
+.filebtn:hover{border-color:var(--red);color:#fff}
+.filebtn input{display:none}
+@media(max-width:799px){
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(12,14,18,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom))}
+ nav:before{content:"";position:absolute;top:-8px;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,var(--red) 0 24px,#f4f6f8 24px 48px)}
+ nav button{font-size:10.5px;padding:6px 1px;border-radius:10px}
+ .weekbar{bottom:calc(62px + env(safe-area-inset-bottom))}
+ .card{padding:14px}
+ .grid{grid-template-columns:1fr 1fr}
+ .tower td,.tower th{padding:6px 4px}
+ .tower .col-team{display:none}
+ .tower-r .col-best{display:none}
+ .mundial .col-extra{display:none}
+ .mundial td,.mundial th{padding:6px 4px}
+ table{font-size:13px}
+ .sousa98{font-size:20px}
+ h1{font-size:15px}
+ .lights i{width:9px;height:9px}
+}
+@media(min-width:800px){
+ main{padding:14px 20px 84px}
+ body[data-view="historia"] main{padding-bottom:150px}
+ h1{font-size:19px}
+ .sousa98{font-size:27px}
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ .toast{left:auto;right:22px;bottom:110px;max-width:460px}
+ nav button{flex-direction:row;justify-content:center;font-size:14.5px;padding:11px 6px;background:var(--surface);border-color:var(--line)}
+ .weekbar{bottom:14px;padding:10px 20px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="sousa98">SOUSA <b>98</b></div>
-<div><h1>F1 25 <b>Modo carrera</b></h1><div class="sub" id="hsub"></div></div></header>
+<div class="htitle"><h1>F1 25 <b>Modo carrera</b></h1><div class="sub" id="hsub"></div></div></header>
 <div class="kerb" aria-hidden="true"></div>
 <nav id="nav" aria-label="Secciones"></nav><main id="app"></main><div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -278,7 +350,7 @@ function choose(i){const ev=S.event,c=ev.ch[i];apply(c[1]);
  diary(ev.t,"«"+c[0]+"» — "+c[2]);S.event=null;save();render();toast(c[2])}
 function skipRaceWeek(){if(!S.raceWeek)return;diary("GP no registrado: "+S.raceWeek,"Semana de GP cerrada sin registrar resultado. Puedes añadirlo después desde «Añadir GP».");S.raceWeek=null;save();render()}
 function statsCards(){const n={rep:"Reputación",mor:"Moral",conf:"Confianza del equipo",forma:"Forma"};
- return `<div class="grid">${Object.keys(n).map(k=>`<div class="stat"><span>${n[k]}</span><b>${S.stats[k]}</b><div class="bar"><i style="width:${S.stats[k]}%"></i></div></div>`).join("")}</div>`}
+ return `<div class="grid">${Object.keys(n).map(k=>`<div class="stat"><span>${n[k]}</span><b>${S.stats[k]}</b><div class="bar ${k}"><i style="width:${S.stats[k]}%"></i></div></div>`).join("")}</div>`}
 function eventCard(ev){return `<div class="card"><div class="phase">${fmtD(S.date)} · Decisión</div><h2>${esc(ev.t)}</h2>
  <div class="eventbody">${String(ev.b).split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("")}</div>
  ${ev.ch.map((c,i)=>`<button class="choice" onclick="choose(${i})">${esc(c[0])}<span class="hint">${esc(hint(c[1]))}</span></button>`).join("")}</div>`}
@@ -297,7 +369,7 @@ function calendarCard(){return `<div class="card"><h3>Calendario 2011 · editabl
  <input aria-label="Fecha" type="date" value="${esc(g.date)}" onchange="S.cal[${i}].date=this.value;save();render()"></div>`).join("")}</div>`}
 function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
  let h=`<div class="card hero"><div class="phase">${esc(phase())}</div>
- <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.1</div>
+ <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.2</div>
  <h2 style="font-size:27px">${esc(S.driver)} <span class="tag">#${esc(S.number)}</span><span class="tag">${esc(S.team)}</span></h2>
  <div class="mut"><b>${esc(S.statusLine)}</b><br>Próximo paso: ${esc(S.nextStep)}<br>
  Compañero: ${esc(S.teammate)}${gp?` · Próximo GP: <b>${esc(gp.name)}</b> (${esc(gp.circuit)}, ${fmtD(gp.date)}) · <b>En ${wk} semana${wk===1?"":"s"}</b>`:" · Temporada completada"}${S.objective?`<br>Objetivo 2011: <b>${esc(S.objective)}</b>`:""}</div>
@@ -309,13 +381,16 @@ function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
   <button class="big" onclick="go('add')">Añadir GP desde capturas</button>
   <button class="btn" onclick="skipRaceWeek()">Cerrar semana sin registrar</button></div>`}
  else if(S.event)h+=eventCard(S.event);
- else h+=`<button class="big" onclick="passWeek()">Pasar semana ▶</button>`;
+ else h+=`<div class="card"><div class="phase">Semana libre</div><h2>Sin nada pendiente</h2><p class="mut">Cuando quieras, pasa a la semana siguiente con el botón de abajo.</p></div>`;
  h+=`<div class="cols"><div class="card"><h3>Parrilla 2011</h3>
   <p class="mut">${S.signed?"Piloto de <b>Scuderia Toro Rosso</b> con el dorsal #"+esc(S.number)+".":"Acuerdo con <b>Scuderia Toro Rosso</b> aceptado, firma pendiente en Faenza."}
   Compañero 2011: <b>${esc(S.teammate2011||"sin confirmar")}</b>. No se inventa ningún nombre: anótalo en el Panel cuando se anuncie.</p>
   <div class="checker"></div><p class="mut">2010 cerrado: 19 GP, 0 puntos, mejor carrera P13 en Mónaco, duelos con Chandhok 7-12 en clasificación y 12-7 en carrera. Button campeón con 270 puntos.</p></div>
   <div class="card"><h3>Diario de la historia</h3>${S.diary.length?S.diary.slice(0,30).map(d=>`<div class="news"><div class="sub">${fmtD(d.d)}</div><b>${esc(d.t)}</b><div class="mut">${esc(d.b)}</div></div>`).join(""):`<p class="mut">El diario está vacío. Tu primera decisión, tras Abu Dabi, abrirá la historia.</p>`}</div></div>`;
- h+=calendarCard();return h}
+ h+=calendarCard();
+ const blocked=S.press?"Responde a la rueda de prensa para poder avanzar":S.raceWeek?"Registra el GP (o cierra la semana) para poder avanzar":S.event?"Elige qué haces esta semana para poder avanzar":"";
+ h+=`<div class="weekbar">${blocked?`<p class="weekhint">${blocked}</p>`:""}<button class="big" ${blocked?"disabled":""} onclick="passWeek()">Pasar semana ▶</button></div>`;
+ return h}
 function gpCircuit(g){if(g.circuit)return g.circuit;const m=String(g.name||"").match(/\((.*)\)/);return m?m[1]:""}
 function gpName(g){return String(g.name||"").replace(/\s*\(.*\)\s*$/,"")}
 function allGPs(){return GPS2010.map((g,i)=>({season:2010,round:g.n,name:gpName(g),circuit:gpCircuit(g),chron:CHRON[i],q:g.q,r:g.r,idx2010:i}))
@@ -339,7 +414,7 @@ function sousaStats(){const gps=allGPs();let pts=0,dnf=0,bestR=null,bestQ=null;
 function miniMundial(){const season=S.gps.length?2011:2010;const[drivers]=standings(allGPs().filter(g=>g.season===season));
  const top=drivers.slice(0,5);const me=drivers.find(d=>d.name.includes("Sousa"));
  const rows=top.concat(me&&!top.includes(me)?[me]:[]);
- return `<div class="card"><h3>Mundial ${season} · mini</h3><div style="overflow-x:auto"><table><tr><th>Pos</th><th>Piloto</th><th>Vict.</th><th>Pts</th></tr>
+ return `<div class="card"><h3>Mundial ${season} · mini</h3><div class="tscroll"><table><tr><th>Pos</th><th>Piloto</th><th class="num">Vict.</th><th class="num">Pts</th></tr>
  ${rows.map(d=>`<tr class="${d.name.includes("Sousa")?"me":""}"><td>${drivers.indexOf(d)+1}</td>
  <td><span class="tcolor" style="background:${teamColor(d.team)}"></span>${esc(d.name)}</td><td>${d.wins}</td><td><b>${d.pts}</b></td></tr>`).join("")}</table></div>
  <p class="mut">Top 5${me&&!top.includes(me)?" y Sousa":""} · detalle completo en Mundial.</p></div>`}
@@ -373,7 +448,7 @@ function vPanel(){const[q,r]=duel(),st=sousaStats(),gp=nextGP(),last=lastGP2011(
  <label class="btn" style="text-align:center;margin:0">Importar copia<input type="file" accept=".json,application/json" style="display:none" onchange="importCopy(this)"></label></div>
  <div class="checker"></div>
  <button class="btn danger" onclick="resetAll()">Reiniciar historia</button>
- <p class="mut">Versión instalable v1.1 · Lector de capturas en el dispositivo (Tesseract.js, gratuito y abierto). Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en tu dispositivo.</p></div>`}
+ <p class="mut">Versión instalable v1.2 · Lector de capturas en el dispositivo (Tesseract.js, gratuito y abierto). Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en tu dispositivo.</p></div>`}
 function setTeammate2011(v){S.teammate2011=v.trim();if(S.signed)S.teammate=S.teammate2011||"Por confirmar";save();render()}
 function resetAll(){if(confirm("¿Reiniciar la historia desde el 15 nov 2010? Se borrará tu progreso en este dispositivo.")){localStorage.removeItem("f1carrera-v1");load();draft=null;resOpen=null;save();render();toast("Historia reiniciada: 15 nov 2010")}}
 function exportCopy(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="f1-modo-carrera-copia.json";a.click()}
@@ -381,14 +456,14 @@ function importCopy(input){const f=input.files[0];if(!f)return;f.text().then(t=>
  if(!confirm("Importar esta copia sustituirá tu progreso actual en este dispositivo. ¿Continuar?"))return;
  S=migrate(data);draft=null;save();render();toast("Copia importada")})}
 function towerTable(g,kind){
- if(kind==="q")return `<div style="overflow-x:auto"><table><tr><th>Pos</th><th>Piloto</th><th>Equipo</th><th>Neum.</th><th>Tiempo</th><th>Dif</th></tr>
+ if(kind==="q")return `<div class="tscroll"><table class="tower tower-q"><tr><th>Pos</th><th>Piloto</th><th class="col-team">Equipo</th><th>Neum.</th><th class="num">Tiempo</th><th class="num">Dif</th></tr>
  ${g.q.map(r=>`<tr class="${String(r[1]).includes("Sousa")?"me":""}"><td><b>${esc(r[0])}</b></td>
- <td><span class="tcolor" style="background:${teamColor(r[2])}"></span>${esc(r[1])}</td><td>${esc(r[2])}</td>
- <td>${tyreBadge(r[3])}</td><td>${esc(fmtTime(r[4]))}</td><td>${esc(fmtTime(r[5]))}</td></tr>`).join("")}</table></div>`;
- return `<div style="overflow-x:auto"><table><tr><th>Pos</th><th>Piloto</th><th>Equipo</th><th>Salida</th><th>Paradas</th><th>Mejor vuelta</th><th>Tiempo/Dif</th><th>Pts</th></tr>
+ <td><span class="tcolor" style="background:${teamColor(r[2])}"></span>${esc(r[1])}</td><td class="col-team">${esc(r[2])}</td>
+ <td>${tyreBadge(r[3])}</td><td class="num">${esc(fmtTime(r[4]))}</td><td class="num">${esc(fmtTime(r[5]))}</td></tr>`).join("")}</table></div>`;
+ return `<div class="tscroll"><table class="tower tower-r"><tr><th>Pos</th><th>Piloto</th><th class="col-team">Equipo</th><th class="num">Salida</th><th class="num">Paradas</th><th class="num col-best">Mejor vuelta</th><th class="num">Tiempo/Dif</th><th class="num">Pts</th></tr>
  ${g.r.map(r=>`<tr class="${String(r[1]).includes("Sousa")?"me":""}"><td><b>${esc(r[0])}</b></td>
- <td><span class="tcolor" style="background:${teamColor(raceTeam(g,r))}"></span>${esc(r[1])}</td><td>${esc(raceTeam(g,r))}</td>
- <td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(fmtTime(r[4]))}</td><td>${esc(fmtTime(r[5]))}</td><td><b>${esc(r[6])}</b></td></tr>`).join("")}</table></div>`}
+ <td><span class="tcolor" style="background:${teamColor(raceTeam(g,r))}"></span>${esc(r[1])}</td><td class="col-team">${esc(raceTeam(g,r))}</td>
+ <td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td><td class="num col-best">${esc(fmtTime(r[4]))}</td><td class="num">${esc(fmtTime(r[5]))}</td><td class="num"><b>${esc(r[6])}</b></td></tr>`).join("")}</table></div>`}
 function vResultados(){const seasons=[...new Set(allGPs().map(g=>g.season))].sort();
  if(!seasons.includes(resSeason))resSeason=seasons[seasons.length-1];
  const gps=allGPs().filter(g=>g.season===resSeason);
@@ -397,7 +472,7 @@ function vResultados(){const seasons=[...new Set(allGPs().map(g=>g.season))].sor
  if(!gps.length)h+=`<div class="card"><p class="mut">Aún no hay GP registrados en ${resSeason}. Añade el primero desde «Añadir GP».</p></div>`;
  gps.forEach((g,i)=>{const meQ=g.q.find(x=>x[1].includes("Sousa")),meR=g.r.find(x=>x[1].includes("Sousa"));
   const dnf=meR&&String(meR[5]).toUpperCase()==="DNF";const open=resOpen===resSeason+"-"+i;
-  h+=`<div class="card gpcard" onclick="resOpen=${open?"null":`'${resSeason}-${i}'`};render()">
+  h+=`<div class="card gpcard${open?" open":""}" onclick="resOpen=${open?"null":`'${resSeason}-${i}'`};render()">
   <div class="gphead"><div><div class="phase">Ronda ${esc(g.round)} · ${esc(g.circuit)}</div>
   <h3 style="margin:2px 0">${esc(g.name)} ${g.season}</h3>
   <div class="mut">Ganador: <b>${esc((g.r[0]||[])[1]||"—")}</b></div></div>
@@ -421,12 +496,12 @@ function vMundial(){const seasons=[...new Set(allGPs().map(g=>g.season).concat([
  <div class="seg">${seasons.map(y=>`<button class="btn ${munSeason===y?"act":""}" onclick="munSeason=${y};render()">${y}</button>`).join("")}
  <button class="btn ${munTab==="pilotos"?"act":""}" onclick="munTab='pilotos';render()">Pilotos</button>
  <button class="btn ${munTab==="constructores"?"act":""}" onclick="munTab='constructores';render()">Constructores</button></div>
- ${gps.length?`<div style="overflow-x:auto"><table><tr><th>Pos</th><th>${munTab==="pilotos"?"Piloto":"Equipo"}</th><th>Vict.</th><th>Podios</th><th>Mejor</th><th style="min-width:110px">Respecto al líder</th><th>Dif</th><th>Pts</th></tr>
+ ${gps.length?`<div class="tscroll"><table class="mundial"><tr><th>Pos</th><th>${munTab==="pilotos"?"Piloto":"Equipo"}</th><th class="num">Vict.</th><th class="num col-extra">Podios</th><th class="num col-extra">Mejor</th><th class="col-extra" style="min-width:110px">Respecto al líder</th><th>Dif</th><th>Pts</th></tr>
  ${rows.map((d,i)=>`<tr class="${d.name.includes("Sousa")?"me":""}"><td><b>${i+1}</b></td>
  <td><span class="tcolor" style="background:${teamColor(d.team||d.name)}"></span>${esc(d.name)}${munTab==="pilotos"?`<div class="sub">${esc(d.team)}</div>`:""}</td>
- <td>${d.wins}</td><td>${d.podiums}</td><td>${d.best===99?"—":"P"+d.best}</td>
- <td><div class="bar" style="margin:0"><i style="width:${leader?Math.round(d.pts/leader*100):0}%"></i></div></td>
- <td>${i===0?"—":"−"+(leader-d.pts)}</td><td><b>${d.pts}</b></td></tr>`).join("")}</table></div>
+ <td class="num">${d.wins}</td><td class="num col-extra">${d.podiums}</td><td class="num col-extra">${d.best===99?"—":"P"+d.best}</td>
+ <td class="col-extra"><div class="bar" style="margin:0"><i style="width:${leader?Math.round(d.pts/leader*100):0}%"></i></div></td>
+ <td class="num">${i===0?"—":"−"+(leader-d.pts)}</td><td class="num"><b>${d.pts}</b></td></tr>`).join("")}</table></div>
  <p class="mut">Desempates por victorias, podios y mejor posición. ${munSeason===2010?"Button campeón con 270 puntos; Sousa cerró 2010 sin puntos.":""}</p>`
  :`<p class="mut">Aún no hay GP registrados en ${munSeason}. El Mundial aparecerá al guardar tu primer GP.</p>`}</div>`}
 function vMercado(){return `<div class="card"><h2>Mercado y contratos</h2>
@@ -435,10 +510,11 @@ function vMercado(){return `<div class="card"><h2>Mercado y contratos</h2>
  <div class="gphead"><h3 style="margin:0"><span class="tcolor" style="background:${teamColor(m.team)}"></span>${esc(m.team)}</h3>
  <span class="tag">${esc(m.status)}</span></div>
  <p class="mut">${esc(m.note)}</p>
+ <details><summary>Editar equipo</summary>
  <label>Equipo</label><input value="${esc(m.team)}" onchange="S.market[${i}].team=this.value;save();render()">
  <label>Estado</label><input value="${esc(m.status)}" onchange="S.market[${i}].status=this.value;save();render()">
  <label>Detalle</label><textarea rows="3" onchange="S.market[${i}].note=this.value;save()">${esc(m.note)}</textarea>
- <button class="btn danger" style="margin-top:10px" onclick="if(confirm('¿Borrar «${esc(m.team)}» del mercado?')){S.market.splice(${i},1);save();render()}">Borrar equipo</button></div>`).join("")}
+ <button class="btn danger" style="margin-top:10px" onclick="if(confirm('¿Borrar «${esc(m.team)}» del mercado?')){S.market.splice(${i},1);save();render()}">Borrar equipo</button></details></div>`).join("")}
  <button class="btn" onclick="S.market.push({team:'Nuevo equipo',status:'Rumor',note:''});save();render()">+ Añadir equipo</button></div>`}
 /* ===== Lector de capturas en el dispositivo ===== */
 const GRID_BASE=[["Fernando Alonso","Scuderia Ferrari"],["Felipe Massa","Scuderia Ferrari"],["Jenson Button","Vodafone McLaren Mercedes"],["Lewis Hamilton","Vodafone McLaren Mercedes"],["Nico Rosberg","Mercedes GP Petronas"],["Michael Schumacher","Mercedes GP Petronas"],["Sebastian Vettel","Red Bull Racing"],["Mark Webber","Red Bull Racing"],["Rubens Barrichello","AT&T Williams"],["Nico Hülkenberg","AT&T Williams"],["Robert Kubica","Renault F1 Team"],["Vitaly Petrov","Renault F1 Team"],["Adrian Sutil","Force India F1 Team"],["Vitantonio Liuzzi","Force India F1 Team"],["Kamui Kobayashi","BMW Sauber F1 Team"],["Pedro de la Rosa","BMW Sauber F1 Team"],["Heikki Kovalainen","Lotus Racing"],["Jarno Trulli","Lotus Racing"],["Timo Glock","Virgin Racing"],["Lucas di Grassi","Virgin Racing"],["Bruno Senna","Hispania Racing F1 Team"],["Karun Chandhok","Hispania Racing F1 Team"]];
@@ -520,7 +596,7 @@ function editGP(i){const g=S.gps[i];if(!g)return;
 function editTable(kind){const rows=draft[kind];
  const cols=kind==="q"?["pos","name","team","tyre","time","dif"]:["pos","name","team","start","stops","best","time","pts"];
  const heads=kind==="q"?["Pos","Piloto","Equipo","Neum.","Tiempo","Dif"]:["Pos","Piloto","Equipo","Salida","Paradas","Mejor vuelta","Tiempo/DNF","Pts"];
- return `<div style="overflow-x:auto"><table class="editgrid"><tr>${heads.map(h=>`<th>${h}</th>`).join("")}<th></th></tr>
+ return `<div class="tscroll"><table class="editgrid"><tr>${heads.map(h=>`<th>${h}</th>`).join("")}<th></th></tr>
  ${rows.map((r,i)=>`<tr class="${String(r.name).includes("Sousa")?"me":""}">${cols.map(c=>`<td><input value="${esc(r[c])}" onchange="draft.${kind}[${i}].${c}=this.value" style="min-width:${c==="name"||c==="team"?"130px":"58px"}"></td>`).join("")}
  <td><button class="btn danger" title="Quitar fila" onclick="draft.${kind}.splice(${i},1);render()">×</button></td></tr>`).join("")}</table></div>
  <button class="btn" style="margin-top:8px" onclick="addRow('${kind}')">+ Añadir fila</button>`}
@@ -536,8 +612,8 @@ function vAdd(){if(!draft)draft=newDraft();
  <div><label>Gran Premio</label><input value="${esc(draft.name)}" onchange="draft.name=this.value"></div>
  <div><label>Circuito</label><input value="${esc(draft.circuit)}" onchange="draft.circuit=this.value"></div></div>
  <label>Crónica del GP</label><textarea rows="3" placeholder="Cómo fue el fin de semana…" onchange="draft.chron=this.value">${esc(draft.chron)}</textarea>
- <label>Capturas de clasificación</label><input type="file" accept="image/*" multiple onchange="readShots('q',this)">${thumbHtml("q")}
- <label>Capturas de carrera</label><input type="file" accept="image/*" multiple onchange="readShots('r',this)">${thumbHtml("r")}
+ <label>Capturas de clasificación</label><label class="filebtn">＋ Elegir capturas de clasificación<input type="file" accept="image/*" multiple onchange="readShots('q',this)"></label>${thumbHtml("q")}
+ <label>Capturas de carrera</label><label class="filebtn">＋ Elegir capturas de carrera<input type="file" accept="image/*" multiple onchange="readShots('r',this)"></label>${thumbHtml("r")}
  <p class="mut" id="ocrStatus"></p>
  <div class="row"><button class="btn" onclick="fillFromLast()">Rellenar parrilla desde el último GP</button>
  <button class="btn" onclick="draft=newDraft();render()">Parrilla precargada nueva</button></div></div>
@@ -581,9 +657,12 @@ resultados:'<path d="M5 20V10M12 20V4M19 20v-8"/>',mundial:'<circle cx="12" cy="
 mercado:'<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>',add:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'};
 const VIEWS=[["historia","Historia"],["panel","Panel"],["resultados","Resultados"],["mundial","Mundial"],["mercado","Mercado"],["add","Añadir GP"]];
 function go(v){view=v;render();window.scrollTo(0,0)}
-function render(){$("#hsub").textContent=fmtD(S.date)+" · "+S.team+" · v1.1";
+function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.2";
  $("#nav").innerHTML=VIEWS.map(([k,n])=>`<button class="${view===k?"act":""}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${n}</button>`).join("");
- $("#app").innerHTML={historia:vHistoria,panel:vPanel,resultados:vResultados,mundial:vMundial,mercado:vMercado,add:vAdd}[view]()}
+ document.querySelectorAll("body>.weekbar").forEach(e=>e.remove());
+ $("#app").innerHTML={historia:vHistoria,panel:vPanel,resultados:vResultados,mundial:vMundial,mercado:vMercado,add:vAdd}[view]();
+ const wb=document.querySelector(".weekbar");if(wb)document.body.appendChild(wb);
+ if(view==="resultados"&&resOpen){const el=document.querySelector(".gpcard.open");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}}
 render();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
