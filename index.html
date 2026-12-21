@@ -149,6 +149,13 @@ details.sugg{margin-top:10px}details.sugg summary{color:var(--mut);font-size:13.
 .newscat.Mercado{color:#ffd400}.newscat.Carrera{color:#7dd3fc}.newscat.Equipo{color:#86efac}.newscat.Prensa{color:#f0abfc}
 .newsitem{border-left:3px solid #303a49;padding:7px 0 7px 13px;margin:14px 0;animation:enter .35s ease both}
 .newsitem.unread{border-left-color:var(--red)}
+.newsart{border-radius:12px;overflow:hidden;border:1px solid #303a49;margin:0 0 11px;background:#0b0e14;aspect-ratio:800/340}
+.newsart svg{display:block;width:100%;height:100%}
+.newsart.featured{margin-top:10px;max-height:280px}
+@media(min-width:641px){.newsart{max-height:330px}}
+.newsitem{content-visibility:auto;contain-intrinsic-size:auto 320px}
+@media(max-width:640px){.newsart{aspect-ratio:800/380;border-radius:10px}}
+
 .newsitem h3{margin:4px 0;font-size:18px;line-height:1.25}
 .unreadtag{color:#fff;background:var(--red);border-radius:99px;padding:1px 8px;font-size:11px;font-weight:900;margin-left:6px;vertical-align:2px}
 nav button{position:relative}
@@ -372,7 +379,7 @@ function migrate(old){
   d.cal=calForSeason(2011,d.calEdits);if(old.teammate2011&&old.teammate2011.trim())d.teammate2011=old.teammate2011;
   if(old.seasonInfo)d.seasonInfo=old.seasonInfo;return d}
  const d=def();const s=Object.assign(d,old);
- s.version=16;s.driver=old.driver||d.driver;s.number=old.number||98;
+ s.version=17;s.driver=old.driver||d.driver;s.number=old.number||98;
  s.teammate2011=(old.teammate2011&&old.teammate2011.trim())||"Jaime Alguersuari";
  s.seasonInfo=(old.seasonInfo&&typeof old.seasonInfo==="object")?old.seasonInfo:{};
  if(!s.seasonInfo[2011])s.seasonInfo[2011]={objective:old.objective||"",quotes:[]};s.objective=old.objective||"";
@@ -732,6 +739,109 @@ function calendarCard(){const cur=S.calSeason;
 function vCalendario(){return calendarCard()}
 let newsFilter="Todas";
 function newsSeasonSet(y){newsSeason=y;render()}
+/* ===== Ilustraciones propias de noticias (SVG por código, sin fotos ni logos) ===== */
+function newsTeam(txt){
+ const t=normTxt(txt);
+ const teams=[["toro rosso","Scuderia Toro Rosso"],["alphatauri","Scuderia AlphaTauri"],["red bull","Red Bull Racing"],["ferrari","Scuderia Ferrari"],["mclaren","McLaren"],["mercedes","Mercedes"],["williams","Williams"],["renault","Renault"],["alpine","Alpine"],["force india","Force India"],["aston martin","Aston Martin"],["sauber","Sauber"],["alfa romeo","Alfa Romeo"],["haas","Haas"],["lotus","Lotus"],["caterham","Caterham"],["virgin","Virgin"],["marussia","Marussia"],["manor","Manor"],["hispania","Hispania"],["hrt","HRT"],["audi","Audi"],["cadillac","Cadillac"],["racing point","Racing Point"],["rb f1","RB F1 Team"]];
+ for(const [k,name] of teams)if(t.includes(k))return name;
+ if(/alonso/.test(t))return "Scuderia Ferrari";
+ if(/alguersuari|buemi/.test(t))return "Scuderia Toro Rosso";
+ if(/de la rosa|kobayashi|perez/.test(t))return "Sauber";
+ if(/sainz/.test(t))return "Scuderia Ferrari";
+ if(/sousa/.test(t))return S.team;
+ return S.team||"Scuderia Toro Rosso";
+}
+function newsScene(n){
+ const t=normTxt((n.t||"")+" "+(n.b||"")+" "+(n.who||""));
+ if(n.spanish||n.who)return "espanol";
+ if(/cancelad|aplazad|suspendid|accidente|lesion|baja de|no correra|aviso/.test(t))return "aviso";
+ if(/firma|firmado|contrato listo|presentacion oficial|presentado como|nuevo piloto|se une a|debuta con/.test(t)&&n.cat!=="Mercado")return "firma";
+ if(/podio|victoria|gana|ganador|campeon|trofeo|primeros puntos|suma puntos|puntos en/.test(t))return "podio";
+ if(/test|pretemporada|fabrica|tunel|simulador|presenta su coche|nuevo coche|desarrollo|actualizacion/.test(t))return "tests";
+ if(n.cat==="Mercado"||/rumor|oferta|mercado|fichaje|quiniela|se deja querer|escuchar ofertas|futuro de/.test(t))return "mercado";
+ if(n.cat==="Prensa"||/declara|dice|afirma|microfono|rueda de prensa|titular|palabras de|opina/.test(t))return "prensa";
+ if(/proximo gp|previa|cuenta atras|circuito|gran premio de|semana de carrera|viaje a/.test(t))return "circuito";
+ if(n.cat==="Carrera")return "carrera";
+ if(n.cat==="Equipo"||/box|ingeniero|estrategia|parada|garaje/.test(t))return "box";
+ return "paddock";
+}
+function artCar(x,y,sc,color,num,flip){
+ return `<g transform="translate(${x} ${y}) scale(${flip?-sc:sc} ${sc})">
+ <ellipse cx="0" cy="58" rx="255" ry="17" fill="#000" opacity=".38"/>
+ <path d="M-238 42 L-196 34 L-178 6 L-112 -2 L-58 -34 L28 -40 L76 -14 L150 2 L224 18 L246 34 L238 46 L150 50 L-170 50 Z" fill="${color}"/>
+ <path d="M-196 34 L-112 -2 L-58 -34 L28 -40 L76 -14 L40 8 L-80 18 L-150 40 Z" fill="#fff" opacity=".16"/>
+ <path d="M-58 -34 L28 -40 L58 -18 L-20 -12 Z" fill="#0b0e14"/>
+ <circle cx="-6" cy="-27" r="17" fill="#f2f4f7"/><path d="M-23 -27 a17 17 0 0 1 34 0 Z" fill="${color}"/>
+ <path d="M-238 42 L-258 -34 L-224 -40 L-204 30 Z" fill="#11161f"/><rect x="-264" y="-48" width="58" height="13" rx="4" fill="${color}"/>
+ <path d="M196 12 L258 30 L252 48 L178 42 Z" fill="#11161f"/><path d="M224 18 L246 34 L238 46 L202 44 Z" fill="#fff" opacity=".22"/>
+ <path d="M-30 -42 L18 -72 L34 -68 L8 -38 Z" fill="#11161f"/>
+ <circle cx="-158" cy="48" r="43" fill="#07090d"/><circle cx="-158" cy="48" r="27" fill="#171d27"/><circle cx="-158" cy="48" r="10" fill="#39465a"/>
+ <circle cx="168" cy="48" r="43" fill="#07090d"/><circle cx="168" cy="48" r="27" fill="#171d27"/><circle cx="168" cy="48" r="10" fill="#39465a"/>
+ <text x="-88" y="34" font-family="Titillium Web,sans-serif" font-size="44" font-weight="900" font-style="italic" fill="#fff">${esc(num||"")}</text>
+ <path d="M-180 48 L120 48" stroke="#fff" stroke-width="5" opacity=".55"/></g>`;
+}
+function artChecker(x,y,w,h,s){
+ let out="";const cols=Math.ceil(w/s),rows=Math.ceil(h/s);
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if((r+c)%2===0)out+=`<rect x="${x+c*s}" y="${y+r*s}" width="${s}" height="${s}" fill="#eef2f7"/>`;
+ return `<g opacity=".9">${out}</g>`;
+}
+function newsArt(n,featured){
+ const seed=hashTxt((n.id||"")+"|"+(n.t||"")+"|"+(n.d||""));
+ const scene=newsScene(n),team=n.team?newsTeam(n.team):newsTeam((n.t||"")+" "+(n.b||"")),color=teamColor(team);
+ const isSousa=/sousa/i.test((n.t||"")+" "+(n.b||""));
+ const num=n.who?(/alonso/i.test(n.who)?"14":/alguersuari/i.test(n.who)?"19":/de la rosa/i.test(n.who)?"16":/sainz/i.test(n.who)?"55":""):(isSousa||scene==="firma"?"98":"");
+ const palettes=[["#101827","#1d2b45","#e10600"],["#0d1420","#27324a","#ff7a00"],["#12101d","#2b2140","#38b6ff"],["#0b1719","#17383a","#3ddc84"],["#191108","#3a2812","#ffd400"]];
+ const pal=palettes[seed%palettes.length],uid="na"+seed.toString(36)+(featured?"f":"");
+ const gp=(S.cal||[]).find(g=>normTxt(n.t+" "+n.b).includes(normTxt(g.name)))||nextGP();
+ const label=(scene==="circuito"&&gp?gp.name+" · "+gp.circuit:scene==="espanol"?(n.who||"Españoles en parrilla"):team)+" · "+((+String(n.d||S.date).slice(0,4))+(+String(n.d||S.date).slice(5,7)>=11?1:0));
+ let bg=`<defs><linearGradient id="${uid}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${pal[1]}"/><stop offset=".62" stop-color="${pal[0]}"/><stop offset="1" stop-color="#07090d"/></linearGradient>
+ <linearGradient id="${uid}s" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${color}" stop-opacity=".0"/><stop offset="1" stop-color="${color}" stop-opacity=".55"/></linearGradient></defs>
+ <rect width="800" height="340" fill="url(#${uid}g)"/><rect width="800" height="340" fill="url(#${uid}s)"/>
+ <circle cx="${640+(seed%90)}" cy="${52+(seed%36)}" r="34" fill="${pal[2]}" opacity=".8"/><circle cx="${640+(seed%90)}" cy="${52+(seed%36)}" r="58" fill="${pal[2]}" opacity=".14"/>
+ ${Array.from({length:9},(_,i)=>`<path d="M${-80+i*28} ${300-i*9} L${360+i*44} ${54+i*4}" stroke="#fff" stroke-width="${i%3?2:4}" opacity="${.05+(i%3)*.025}"/>`).join("")}
+ <g opacity=".5">${Array.from({length:46},(_,i)=>`<circle cx="${18+((i*67+seed)%760)}" cy="${34+((i*29+seed)%92)}" r="${2+(i%3)}" fill="${i%5?"#dbe6f4":pal[2]}"/>`).join("")}</g>
+ <path d="M0 286 L800 246 L800 340 L0 340 Z" fill="#0a0d12"/><path d="M0 292 L800 252" stroke="#f2f4f7" stroke-width="5" opacity=".75"/>
+ ${Array.from({length:16},(_,i)=>`<rect x="${i*52}" y="${318-(i%2)*0}" width="26" height="10" fill="${i%2?"#f4f6f8":"#e10600"}" transform="skewX(-24)"/>`).join("")}`;
+ let fg="";
+ if(scene==="circuito"||scene==="carrera"){
+  const paths=["M120 238 C90 150 210 92 330 128 C430 158 430 70 560 82 C690 94 700 218 590 244 C470 272 420 190 300 220 C220 240 150 282 120 238 Z",
+  "M110 220 C150 100 320 70 430 126 C540 182 650 92 700 150 C742 200 650 268 520 250 C390 232 360 286 240 262 C150 244 88 282 110 220 Z",
+  "M130 250 L250 118 L430 150 L520 76 L690 132 L620 252 L420 218 L300 282 Z",
+  "M100 190 C220 70 360 250 500 120 C610 20 720 150 660 238 C600 326 430 250 320 286 C210 322 40 300 100 190 Z"];
+  fg=`<path d="${paths[seed%paths.length]}" fill="none" stroke="#05070a" stroke-width="34" stroke-linejoin="round"/><path d="${paths[seed%paths.length]}" fill="none" stroke="#f2f4f7" stroke-width="5" stroke-dasharray="18 14" stroke-linejoin="round"/>
+  <circle cx="${150+(seed%480)}" cy="${105+(seed%110)}" r="13" fill="${color}" stroke="#fff" stroke-width="5"/>${artCar(560,238,.62,color,num)}`;
+ }else if(scene==="podio"){
+  fg=`<g><rect x="300" y="196" width="200" height="92" fill="#1e242e"/><rect x="190" y="232" width="130" height="56" fill="#161a21"/><rect x="480" y="244" width="130" height="44" fill="#12161f"/>
+  <text x="400" y="262" text-anchor="middle" font-size="58" font-weight="900" font-style="italic" fill="#ffd400" font-family="Titillium Web,sans-serif">1</text>
+  <path d="M400 58 v58 M352 70 h96 c0 52-22 78-48 78 c-26 0-48-26-48-78Z" fill="none" stroke="#ffd400" stroke-width="13"/><path d="M352 82 C300 82 306 142 360 140 M448 82 C500 82 494 142 440 140" fill="none" stroke="#ffd400" stroke-width="10"/>
+  <rect x="362" y="150" width="76" height="18" rx="5" fill="#ffd400"/>${artChecker(596,42,150,62,15)}</g>${artCar(190,252,.48,color,num)}`;
+ }else if(scene==="firma"||scene==="mercado"){
+  fg=`<g transform="rotate(-4 400 170)"><rect x="286" y="42" width="228" height="250" rx="10" fill="#f2f4f7"/><rect x="286" y="42" width="228" height="42" rx="10" fill="${color}"/>
+  ${[0,1,2,3,4].map(i=>`<rect x="316" y="${112+i*28}" width="${168-(i%3)*34}" height="9" rx="4" fill="#9aa7b8"/>`).join("")}
+  <path d="M322 262 C360 226 382 282 414 248 C438 224 452 258 486 240" fill="none" stroke="#10141b" stroke-width="6" stroke-linecap="round"/></g>
+  <path d="M540 282 L650 118 L682 140 L584 300 Z" fill="#11161f"/><path d="M650 118 L682 140 L664 168 L636 146Z" fill="#ffd400"/>
+  ${scene==="mercado"?`<path d="M92 236 C190 160 250 210 330 118" fill="none" stroke="#ffd400" stroke-width="8" stroke-dasharray="16 12"/><path d="M330 118 l-34 2 18 28Z" fill="#ffd400"/>`:""}
+  ${artCar(185,246,.5,color,num)}`;
+ }else if(scene==="prensa"||scene==="espanol"){
+  const flag=scene==="espanol"?`<g><rect x="72" y="54" width="190" height="118" rx="8" fill="#c60b1e"/><rect x="72" y="84" width="190" height="58" fill="#ffc400"/><rect x="112" y="98" width="34" height="42" rx="4" fill="#8a1538"/></g>`:"";
+  fg=`${flag}<g>${[0,1,2,3].map(i=>`<g transform="translate(${470+i*72} ${238-(i%2)*28}) rotate(${-18+i*11})"><rect x="-8" y="0" width="16" height="86" rx="8" fill="#11161f"/><circle cx="0" cy="-24" r="27" fill="${i%2?color:"#f2f4f7"}"/><rect x="-27" y="-38" width="54" height="28" rx="7" fill="#0b0e14" opacity=".88"/><text x="0" y="-17" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="Titillium Web,sans-serif">F1</text></g>`).join("")}</g>
+  ${artCar(300,232,.72,color,num)}`;
+ }else if(scene==="tests"||scene==="box"){
+  fg=`<g><rect x="70" y="78" width="660" height="196" fill="#10141b" opacity=".82"/><path d="M70 78 L400 28 L730 78" fill="none" stroke="${color}" stroke-width="12"/>
+  ${[0,1,2,3].map(i=>`<rect x="${104+i*158}" y="116" width="118" height="158" fill="#05070a" stroke="#303a49" stroke-width="4"/><rect x="${104+i*158}" y="116" width="118" height="18" fill="${i%2?color:"#f2f4f7"}" opacity=".85"/>`).join("")}
+  <circle cx="646" cy="226" r="42" fill="none" stroke="#f2f4f7" stroke-width="17"/><circle cx="646" cy="226" r="18" fill="#171d27"/></g>${artCar(390,226,.78,color,num)}`;
+ }else if(scene==="aviso"){
+  fg=`<g><path d="M400 48 L560 268 L240 268 Z" fill="#ffd400"/><path d="M400 92 L522 250 L278 250 Z" fill="#11161f"/><rect x="388" y="142" width="24" height="62" rx="10" fill="#ffd400"/><circle cx="400" cy="228" r="14" fill="#ffd400"/>
+  <path d="M92 262 L238 196 M708 262 L562 196" stroke="#e10600" stroke-width="12" stroke-linecap="round"/></g>${artCar(170,258,.42,color,num)}${artCar(650,258,.42,"#39465a","",1)}`;
+ }else{
+  fg=`<g>${[0,1,2].map(i=>`<g transform="translate(${86+i*190} 104)"><rect width="150" height="150" fill="#10141b" opacity=".88"/><rect width="150" height="24" fill="${[color,"#f2f4f7",pal[2]][i]}"/><rect x="18" y="48" width="114" height="106" fill="#05070a" stroke="#303a49" stroke-width="4"/></g>`).join("")}</g>${artCar(520,232,.76,color,num)}`;
+ }
+ return `<div class="newsart ${featured?"featured":""}" role="img" aria-label="Ilustración: ${esc(label)}"><svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bg}${fg}
+ <g><rect x="30" y="22" width="${Math.min(460,140+label.length*10)}" height="42" rx="9" fill="#05070a" opacity=".78"/><rect x="30" y="22" width="7" height="42" fill="${color}"/>
+ <text x="56" y="50" font-family="Titillium Web,sans-serif" font-size="21" font-weight="900" font-style="italic" letter-spacing="1" fill="#f2f4f7">${esc(label.toUpperCase())}</text></g>
+ </svg></div>`;
+}
+
 function vNoticias(){const cats=["Todas","Paddock","Mercado","Prensa","Carrera","Equipo"];
  const list=(S.news||[]).filter(n=>(newsFilter==="Todas"||n.cat===newsFilter)&&(newsSeason===null||+String(n.d).slice(0,4)===newsSeason||(newsSeason===2011&&n.d<"2011-01-01")));
  return `<div class="card"><div class="phase">Actualidad · ${fmtD(S.date)}</div><h2>Noticias del paddock</h2>
@@ -740,7 +850,7 @@ function vNoticias(){const cats=["Todas","Paddock","Mercado","Prensa","Carrera",
  <button class="btn ${newsTab==="espanoles"?"act":""}" onclick="newsTab='espanoles';render()">Españoles en parrilla</button></div>
  ${seasonSeg(newsSeason===null?S.calSeason:newsSeason,"newsSeasonSet",`<button class="btn ${newsSeason===null?"act":""}" onclick="newsSeason=null;render()">Todas</button>`)}
  ${newsTab==="espanoles"?vEspanoles():`<div class="seg">${cats.map(c=>`<button class="btn ${newsFilter===c?"act":""}" onclick="newsFilter='${c}';render()">${c}</button>`).join("")}</div>
- ${list.length?list.slice(0,60).map(n=>`<div class="newsitem ${n.read?"":"unread"}"><span class="newscat ${esc(n.cat)}">${esc(n.cat)}</span><span class="sub">${fmtD(n.d)}</span>${n.read?"":'<span class="unreadtag">Nuevo</span>'}<h3>${esc(n.t)}</h3><div class="mut">${esc(n.b)}</div></div>`).join(""):`<p class="mut">Aún no hay noticias en esta categoría.</p>`}`}
+ ${list.length?list.slice(0,60).map(n=>`<div class="newsitem ${n.read?"":"unread"}">${newsArt(n)}<span class="newscat ${esc(n.cat)}">${esc(n.cat)}</span><span class="sub">${fmtD(n.d)}</span>${n.read?"":'<span class="unreadtag">Nuevo</span>'}<h3>${esc(n.t)}</h3><div class="mut">${esc(n.b)}</div></div>`).join(""):`<p class="mut">Aún no hay noticias en esta categoría.</p>`}`}
  </div>`}
 /* ===== Agente y opiniones de los pilotos españoles ===== */
 const SPANISH=["Fernando Alonso","Jaime Alguersuari","Pedro de la Rosa","Carlos Sainz","Roberto Merhi"];
@@ -855,12 +965,12 @@ function vEspanoles(){
  const list=(S.spanish||[]).filter(o=>newsSeason===null||o.season===newsSeason);
  const drivers=spanishDrivers(S.calSeason);
  return `<p class="mut">Los españoles de la parrilla ${S.calSeason} —${drivers.map(d=>esc(d.name)).join(", ")}— opinan de vez en cuando sobre Sousa y el campeonato, según tus resultados y declaraciones. Son opiniones de tu historia, no citas reales.</p>
- ${list.length?list.slice(0,30).map(o=>`<div class="newsitem"><span class="newscat Prensa">${esc(o.who)}</span><span class="sub">${fmtD(o.d)} · ${esc(o.team)}</span><h3>${esc(o.t)}</h3><div class="mut">${esc(o.b)}</div></div>`).join("")
+ ${list.length?list.slice(0,30).map(o=>`<div class="newsitem">${newsArt({cat:"Prensa",t:o.t,b:o.b,d:o.d,who:o.who,team:o.team,spanish:1})}<span class="newscat Prensa">${esc(o.who)}</span><span class="sub">${fmtD(o.d)} · ${esc(o.team)}</span><h3>${esc(o.t)}</h3><div class="mut">${esc(o.b)}</div></div>`).join("")
  :`<p class="mut">Aún no hay opiniones registradas. Aparecerán al pasar semanas y tras los GP.</p>`}`}
 
 function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
  let h=`<div class="card hero"><div class="phase">${esc(phase())}</div>
- <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.6</div>
+ <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.7</div>
  <h2 style="font-size:27px">${esc(S.driver)} <span class="tag">#${esc(S.number)}</span><span class="tag">${esc(S.team)}</span></h2>
  <div class="mut"><b>${esc(S.statusLine)}</b><br>Próximo paso: ${esc(S.nextStep)}<br>
  Compañero: ${esc(S.teammate)}${gp?` · Próximo GP: <b>${esc(gp.name)}</b> (${esc(gp.circuit)}, ${fmtD(gp.date)}) · <b>En ${wk} semana${wk===1?"":"s"}</b>`:" · Temporada completada"}${S.objective?`<br>Objetivo 2011: <b>${esc(S.objective)}</b>`:""}</div>
@@ -889,7 +999,7 @@ function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
   <div class="stat"><span>Equipo / compañero</span><b style="font-size:17px">${esc(S.team)}</b><span>${esc(grid.teammate)}</span></div>
   <div class="stat"><span>Objetivo</span><b style="font-size:17px">${esc(S.objective||"Aún sin fijar")}</b><span>${S.signed?"Contrato firmado":"Firma pendiente en Faenza"}</span></div>
   <div class="stat"><span>Puntos / Mundial</span><b>${st.pts}${st.pos?" · P"+st.pos:""}</b><span>${seasonGps.length} GP registrados · duelo carrera ${du.r}-${du.n-du.r}</span></div></div>
-  ${latest.length?`<h3 style="margin-top:14px">Últimas noticias</h3>${latest.map(n=>`<div class="news"><div class="sub">${fmtD(n.d)} · ${esc(n.cat)}</div><b>${esc(n.t)}</b><div class="mut">${esc(n.b)}</div></div>`).join("")}
+  ${latest.length?`<h3 style="margin-top:14px">Últimas noticias</h3>${latest.map((n,i)=>`<div class="news">${i===0?newsArt(n,1):""}<div class="sub">${fmtD(n.d)} · ${esc(n.cat)}</div><b>${esc(n.t)}</b><div class="mut">${esc(n.b)}</div></div>`).join("")}
   <button class="btn" onclick="go('noticias')">Ver todas las noticias</button>`:""}</div>`}
  h+=`<div class="cols"><div class="card"><h3>Parrilla real ${S.calSeason}</h3>
   <p class="mut">${S.signed?"Piloto de <b>"+esc(grid.sousaTeam)+"</b> con el dorsal #"+esc(S.number)+".":"Acuerdo con <b>Scuderia Toro Rosso</b> aceptado, firma pendiente en Faenza."}
@@ -985,7 +1095,7 @@ function vPanel(){
  <label class="btn" style="text-align:center;margin:0">Importar copia<input type="file" accept=".json,application/json" style="display:none" onchange="importCopy(this)"></label></div>
  <div class="checker"></div>
  <button class="btn danger" onclick="resetAll()">Reiniciar historia</button>
- <p class="mut">Versión instalable v1.6 · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock · Calendario real 2011-2026 · Lector de capturas en el dispositivo. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
+ <p class="mut">Versión instalable v1.7 · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock con ilustraciones propias · Calendario real 2011-2026 · Lector de capturas en el dispositivo. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
 function panSeasonSet(y){panSeason=y;render()}
 function setTeammate2011(v){S.teammate2011=v.trim()||"Jaime Alguersuari";if(S.signed)S.teammate=S.teammate2011;save();render()}
 function resetAll(){if(confirm("¿Reiniciar la historia desde el 15 nov 2010? Se borrará tu progreso en este dispositivo.")){localStorage.removeItem("f1carrera-v1");load();draft=null;resOpen=null;save();render();toast("Historia reiniciada: 15 nov 2010")}}
@@ -1218,7 +1328,7 @@ resultados:'<path d="M5 20V10M12 20V4M19 20v-8"/>',mundial:'<circle cx="12" cy="
 calendario:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',mercado:'<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>',noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>',agente:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',add:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'};
 const VIEWS=[["historia","Historia"],["panel","Panel"],["resultados","Result."],["mundial","Mundial"],["calendario","Calend."],["noticias","Noticias"],["mercado","Mercado"],["agente","Agente"],["add","Añadir"]];
 function go(v){view=v;render();window.scrollTo(0,0);if(v==="noticias"&&(S.news||[]).some(n=>!n.read)){setTimeout(()=>{(S.news||[]).forEach(n=>n.read=1);save();const b=document.querySelector(".navbadge");if(b)b.remove()},1600)}}
-function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.6";
+function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.7";
  $("#nav").innerHTML=VIEWS.map(([k,n])=>`<button class="${view===k?"act":""}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${n}${k==="noticias"&&unreadNews()?`<span class="navbadge">${unreadNews()}</span>`:""}</button>`).join("");
  document.querySelectorAll("body>.weekbar").forEach(e=>e.remove());
  $("#app").innerHTML={historia:vHistoria,panel:vPanel,resultados:vResultados,mundial:vMundial,calendario:vCalendario,noticias:vNoticias,mercado:vMercado,agente:vAgente,add:vAdd}[view]();
