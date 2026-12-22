@@ -1381,8 +1381,10 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").re
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=0;j<=n;j++)d[0][j]=j;
  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function matchDriver(line){const L=norm(line);let best=null,bs=1e9;
- for(const[name,team]of dictForSeason((draft&&draft.season)||S.calSeason)){const sur=norm(name).split(" ").slice(-1)[0];const alt=sur==="liuzzi"?"liu":sur;
-  if(L.includes(sur)||L.includes(alt))return[name,team,0];
+ const dict=dictForSeason((draft&&draft.season)||S.calSeason);
+ for(const[name,team]of dict){const sur=norm(name).split(" ").slice(-1)[0];const alt=sur==="liuzzi"?"liu":sur;
+  if(L.includes(sur)||L.includes(alt))return[name,team,0]}
+ for(const[name,team]of dict){const sur=norm(name).split(" ").slice(-1)[0];
   for(const w of L.split(" ")){if(w.length<4)continue;const d=lev(w,sur);if(d<bs){bs=d;best=[name,team,d]}}}
  const lim=best&&norm(best[0]).split(" ").slice(-1)[0].length<=5?1:2;
  return bs<=lim?best:null}
@@ -1448,9 +1450,18 @@ function fillDraft(kind,rows){if(!draft)draft=newDraft();
  const base=blankRows(kind);const used=new Set();
  if(kind==="q")rows.sort((a,b)=>(a.time||"9").localeCompare(b.time||"9"));
  else rows.sort((a,b)=>((a.pos||99)-(b.pos||99))||((a.ord||0)-(b.ord||0)));
- let seq=(kind==="q"&&rows.length&&Math.min(...rows.map(r=>parseFloat((r.dif||"+9").slice(1))||9))>0.05)?1:0;
- for(const r of rows){let idx=(kind==="q"&&r.time)?seq:(r.pos?r.pos-1:base.findIndex(b=>b.name===r.name));seq++;
-  if(idx<0||idx>=base.length||used.has(idx))idx=base.findIndex((b,i)=>!used.has(i)&&b.name===r.name);
+ // En clasificación manda el orden de tiempos (la posición OCR a veces se
+ // confunde); el desplazamiento se infiere de las posiciones leídas.
+ if(kind==="q"){const timed=rows.filter(r=>r.time);
+  const offs=timed.map((r,i)=>r.pos?r.pos-1-i:null).filter(x=>x!==null).sort((a,b)=>a-b);
+  const off=offs.length?Math.max(0,Math.min(base.length-timed.length,offs[Math.floor(offs.length/2)])):0;
+  timed.forEach((r,i)=>{const idx=i+off;if(idx<0||idx>=base.length||used.has(idx))return;
+   used.add(idx);base[idx]={...base[idx],...r,pos:idx+1}})}
+ else for(const r of rows){if(!r.pos)continue;const idx=r.pos-1;
+  if(idx<0||idx>=base.length||used.has(idx))continue;used.add(idx);
+  base[idx]={...base[idx],...r,pos:idx+1}}
+ for(const r of rows){if(base.some((b,i)=>used.has(i)&&b.name===r.name))continue;
+  let idx=base.findIndex((b,i)=>!used.has(i)&&b.name===r.name);
   if(idx<0)idx=base.findIndex((b,i)=>!used.has(i));if(idx<0)continue;used.add(idx);
   base[idx]={...base[idx],...r,pos:idx+1}}
  const present=new Set(base.filter((b,i)=>used.has(i)).map(b=>b.name));
