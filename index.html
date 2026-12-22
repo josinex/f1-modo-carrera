@@ -95,7 +95,7 @@ details{margin:6px 0}
 summary{cursor:pointer;font-weight:700;padding:8px 0;color:#c9d4e2}
 summary:hover{color:#fff}
 .editgrid input{padding:6px;font-size:12.5px;min-width:52px}
-.editgrid td{padding:3px}
+.editgrid td{padding:3px}.editgrid tr.warnrow td{background:rgba(255,180,0,.13)}.warnote{color:#ffb400;font-size:11px;min-width:110px}
 .toast{position:fixed;left:12px;right:12px;bottom:150px;background:#15301c;border:1px solid #3a6b3a;padding:13px 16px;border-radius:13px;z-index:40;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:enter .3s ease both}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .seg .btn{flex:0 1 auto}
@@ -1147,7 +1147,7 @@ function vEspanoles(){
 
 function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
  let h=`<div class="card hero"><div class="phase">${esc(phase())}</div>
- <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.10</div>
+ <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.11</div>
  <h2 style="font-size:27px">${esc(S.driver)} <span class="tag">#${esc(S.number)}</span><span class="tag">${esc(S.team)}</span></h2>
  <div class="mut"><b>${esc(S.statusLine)}</b><br>Próximo paso: ${esc(S.nextStep)}<br>
  Compañero: ${esc(S.teammate)}${gp?` · Próximo GP: <b>${esc(gp.name)}</b> (${esc(gp.circuit)}, ${fmtD(gp.date)}) · <b>En ${wk} semana${wk===1?"":"s"}</b>`:" · Temporada completada"}${S.objective?`<br>Objetivo 2011: <b>${esc(S.objective)}</b>`:""}</div>
@@ -1273,7 +1273,7 @@ function vPanel(){
  <label class="btn" style="text-align:center;margin:0">Importar copia<input type="file" accept=".json,application/json" style="display:none" onchange="importCopy(this)"></label></div>
  <div class="checker"></div>
  <button class="btn danger" onclick="resetAll()">Reiniciar historia</button>
- <p class="mut">Versión instalable v1.10 · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock con fotografías reales libres de Wikimedia Commons que cambian con cada temporada · Escudos de escudería por temporada y logos importables solo en tu dispositivo · Calendario real 2011-2026 · Lector de capturas en el dispositivo. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
+ <p class="mut">Versión instalable v1.11 · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock con fotografías reales libres de Wikimedia Commons que cambian con cada temporada · Escudos de escudería por temporada y logos importables solo en tu dispositivo · Calendario real 2011-2026 · Lector de capturas en el dispositivo. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
 function panSeasonSet(y){panSeason=y;render()}
 function setTeammate2011(v){S.teammate2011=v.trim()||"Jaime Alguersuari";if(S.signed)S.teammate=S.teammate2011;save();render()}
 function resetAll(){if(confirm("¿Reiniciar la historia desde el 15 nov 2010? Se borrará tu progreso en este dispositivo.")){localStorage.removeItem("f1carrera-v1");load();draft=null;resOpen=null;save();render();toast("Historia reiniciada: 15 nov 2010")}}
@@ -1382,14 +1382,59 @@ function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[
  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function matchDriver(line){const L=norm(line);let best=null,bs=1e9;
  const dict=dictForSeason((draft&&draft.season)||S.calSeason);
+ const Lns=L.replace(/ /g,"");
  for(const[name,team]of dict){const sur=norm(name).split(" ").slice(-1)[0];const alt=sur==="liuzzi"?"liu":sur;
-  if(L.includes(sur)||L.includes(alt))return[name,team,0]}
+  if(L.includes(sur)||L.includes(alt)||Lns.includes(sur))return[name,team,0]}
  for(const[name,team]of dict){const sur=norm(name).split(" ").slice(-1)[0];
   for(const w of L.split(" ")){if(w.length<4)continue;const d=lev(w,sur);if(d<bs){bs=d;best=[name,team,d]}}}
  const lim=best&&norm(best[0]).split(" ").slice(-1)[0].length<=5?1:2;
  return bs<=lim?best:null}
-function parseOCR(text,kind){const rows={};let ord=0;
+function surnamePos(line,name){const sur=norm(name).split(" ").slice(-1)[0];
+ const cands=[sur,sur.slice(0,5),sur.slice(0,4)];
+ for(const c of cands){if(c.length<4)continue;const i=line.toLowerCase().indexOf(c);if(i>=0){let j=i+c.length;while(j<line.length&&/[A-Za-z0-9]/.test(line[j]))j++;return j}}
+ let bestI=-1,bestD=3;
+ for(const t of line.matchAll(/[A-Za-zÀ-ÿ]{4,}/g)){const d=lev(norm(t[0]),sur);
+  if(d<bestD){bestD=d;bestI=t.index+t[0].length}}
+ return bestI}
+function fmtDiff(m,s,ms){return "+"+(m?m+":"+String(+s).padStart(2,"0"):s)+"."+ms}
+function parseRaceRow(line,m,mode){
+ const dnf=/\bDNF\b/i.test(line);
+ const diffM=line.match(/\+\s*(?:(\d{1,2})[:;.])?(\d{1,2})[,:;.](\d{3})/);
+ const dif=diffM?fmtDiff(diffM[1],diffM[2],diffM[3]):"";
+ let best="",total="";
+ const timeRe=/(\d{1,2})[:;.](\d{2})[,:;.](\d{3})|(\d{1,2})[:;.](\d{2})(\d{3})(?!\d)|(?<!\d)(\d)(\d{2})[,:;.](\d{3})(?!\d)|(?<!\d)(\d)(\d{2})(\d{3})(?!\d)/g;
+ for(const t of line.matchAll(timeRe)){
+  if(line.slice(Math.max(0,t.index-2),t.index).includes("+"))continue;
+  const mm=+(t[1]||t[4]||t[7]||t[10]),ss=t[2]||t[5]||t[8]||t[11],ms=t[3]||t[6]||t[9]||t[12];
+  if(+ss>59)continue;
+  const val=mm+":"+ss+"."+ms;
+  if(mm>=5){if(!total)total=val}else if(!best)best=val}
+ const sp=surnamePos(line,m[0]);
+ const pre=sp>0?line.slice(0,sp):"",post=sp>0?line.slice(sp):line;
+ let pos=null;
+ if(mode==="full"){const pm=pre.match(/(?<!\d)(\d{1,2})(?!\d)/)||line.trim().match(/^[^0-9]*(\d{1,2})\b/);
+  if(pm&&+pm[1]>=1&&+pm[1]<=30)pos=+pm[1]}
+ const clean=post.replace(timeRe," ").replace(/\+\s*(?:\d{1,2}[:;.])?\d{1,2}[,:;.]\d{3}/g," ").replace(/\bDNF\b/gi," ");
+ let ints=[...clean.matchAll(/(?<!\d)(\d{1,2})(?!\d)/g)].map(x=>+x[1]);
+ while(ints.length>1&&ints[0]===0)ints.shift();
+ let start=null,stops=null,pts=null;
+ if(mode==="name"){if(ints.length&&ints[0]>=1&&ints[0]<=30)start=ints[0]}
+ else if(ints.length>=3){const t=ints.slice(-3);start=t[0];stops=t[1];pts=t[2]}
+ else if(ints.length===2){const[a,b]=ints;
+  if(b<=8){start=a;stops=b}else{stops=a;pts=b}}
+ else if(ints.length===1){if(ints[0]>8)start=ints[0];else stops=ints[0]}
+ if(start!==null&&(start<1||start>30))start=null;
+ if(stops!==null&&(stops<0||stops>8))stops=null;
+ if(pts!==null&&(pts<0||pts>50))pts=null;
+ let name=m[0];if(sousaAlias(name,(draft&&draft.season)||S.calSeason))name="Jose Ignacio Sousa";
+ const team=name==="Jose Ignacio Sousa"?(S.signed?"Scuderia Toro Rosso":S.team):m[1];
+ return{pos,name,team,start,stops,best,time:dnf?"DNF":(dif||total),pts,mode}}
+function parseOCR(text,kind,mode){const rows={};let ord=0;
  for(let line of text.split("\n")){const m=matchDriver(line);if(!m)continue;
+  if(kind!=="q"){const r=parseRaceRow(line,m,mode||"full");r.ord=ord++;
+   const cur=rows[r.name];
+   const score=x=>["pos","start","stops","best","time","pts"].filter(k=>x[k]!==null&&x[k]!=="").length;
+   if(!cur||score(r)>score(cur))rows[r.name]=r;continue}
   let times=[...line.matchAll(/(\d{1,2})[:;.](\d{2})[,:;.](\d{3})/g)].map(x=>x[1]+":"+x[2]+"."+x[3]);
   if(!times.length){const cm=line.match(/\b1[.:;,]?(\d{2})[.:;,]?(\d{3})\b/);if(cm)times=["1:"+cm[1]+"."+cm[2]]}
   const diff=(line.match(/\+ ?(\d{1,2})[,:;.](\d{3})/)||[]);const dif=diff.length?"+"+diff[1]+"."+diff[2]:"";
@@ -1398,21 +1443,93 @@ function parseOCR(text,kind){const rows={};let ord=0;
   let name=m[0];if(sousaAlias(name,(draft&&draft.season)||S.calSeason))name="Jose Ignacio Sousa";
   if(rows[name]&&(rows[name].time||rows[name].best))continue;
   const team=name==="Jose Ignacio Sousa"?(S.signed?"Scuderia Toro Rosso":S.team):m[1];
-  if(kind==="q")rows[name]={ord:ord++,pos,name,team,tyre:(line.match(/\b([SMHIW])\b/)||[])[1]||"S",time:times[0]||"",dif};
-  else{const nums=[...line.replace(/\d{1,2}[:;.]\d{2}[,:;.]\d{3}/g," ").matchAll(/\b(\d{1,2})\b/g)].map(x=>+x[1]);
-   const dnf=/DNF/i.test(line);
-   rows[name]={ord:ord++,pos,name,team,start:nums.find(n=>n>=1&&n<=24&&n!==pos)||"",stops:nums.filter(n=>n<=4).slice(-1)[0]??1,best:times[0]||"",time:dnf?"DNF":(dif||times[1]||""),pts:dnf?0:(pos?PTS[pos-1]||0:"")}}}
+  rows[name]={ord:ord++,pos,name,team,tyre:(line.match(/\b([SMHIW])\b/)||[])[1]||"S",time:times[0]||"",dif,mode:mode||"full"}}
  return Object.values(rows)}
+function voteField(cands,key){const tally={};
+ if(key==="pts"&&cands.some(r=>r.mode==="full"&&r.pts!==null&&r.pts!==undefined))
+  cands=cands.filter(r=>r.mode==="full");
+ const prio={full:0,color:1,crop:2,name:3};
+ for(const r of cands){const v=r[key];if(v===null||v===undefined||v==="")continue;
+  const k=String(v);tally[k]=tally[k]||{v,n:0,p:0};tally[k].n++;tally[k].p+=prio[r.mode]??2}
+ const opts=Object.values(tally).sort((a,b)=>b.n-a.n||a.p-b.p);
+ return opts.length?opts[0].v:null}
+function diffSecs(t){const m=String(t||"").match(/^\+(?:(\d+):)?(\d+)\.(\d+)$/);
+ return m?(+(m[1]||0))*60+ +m[2]+ +m[3]/1000:null}
+function mergeOCR(all,kind){const groups={};
+ for(const r of all){(groups[r.name]=groups[r.name]||[]).push(r)}
+ const rows=Object.values(groups).map(cands=>{
+  const base={...cands[0],ord:Math.min(...cands.map(r=>r.ord||0)),warn:""};
+  for(const k of["pos","time","dif","best","start","stops","pts","tyre"]){
+   const v=voteField(cands,k);if(v!==null)base[k]=v;else if(kind!=="q"&&["pos","start","stops","pts"].includes(k))base[k]=null}
+  return base});
+ if(kind==="q")return rows;
+ const warns=r=>r.warn?r.warn.split("; "):[];
+ const addWarn=(r,w)=>{const a=warns(r);if(!a.includes(w)){a.push(w);r.warn=a.join("; ")}};
+ // Orden de carrera: ganador (tiempo total), diferencia creciente, DNF al final.
+ const key=r=>r.time==="DNF"?[2,r.pos||99]:diffSecs(r.time)!==null?[1,diffSecs(r.time)]:[0,0];
+ const withKey=rows.filter(r=>r.time).length;
+ if(withKey===rows.length){
+  const ordered=[...rows].sort((a,b)=>{const ka=key(a),kb=key(b);
+   return ka[0]-kb[0]||ka[1]-kb[1]||(a.ord||0)-(b.ord||0)});
+  ordered.forEach((r,i)=>{if(r.pos&&r.pos!==i+1)addWarn(r,"posición corregida por la diferencia");
+   r.pos=i+1})}
+ else{ // Sin tiempo en alguna fila manda la posición leída; solo se resuelven duplicadas.
+  const taken=rows.map(r=>r.pos).filter(x=>x);
+  const free=[];for(let i=1;i<=rows.length;i++)if(!taken.includes(i))free.push(i);
+  const dupPos=[...new Set(taken.filter((x,i)=>taken.indexOf(x)!==i))];
+  for(const dp of dupPos){const grp=rows.filter(r=>r.pos===dp)
+    .sort((a,b)=>{const ka=key(a),kb=key(b);return ka[0]-kb[0]||ka[1]-kb[1]});
+   grp.slice(1).forEach(r=>{if(free.length){r.pos=free.shift();
+    addWarn(r,"posición corregida por la diferencia")}})}}
+ // Puntos según posición; si el OCR leía otra cosa, se marca para revisar.
+ for(const r of rows){if(!r.pos)continue;const exp=PTS[r.pos-1]||0;
+  if(r.pts===null||r.pts===undefined){r.pts=exp}
+  else if(+r.pts!==exp){if(exp&&+r.pts===exp/2)addWarn(r,"puntos a la mitad, revisar");
+   else{r.pts=exp;addWarn(r,"puntos corregidos según posición")}}}
+ // Salidas: deben ser una permutación; lo que falta se deduce de los huecos.
+ for(const r of rows){const cands=all.filter(x=>x.name===r.name&&x.start!==null&&x.start!==undefined).map(x=>x.start);
+  r._sc=[...new Set(cands)]}
+ // Duplicadas: si un piloto tenía otra salida candidata que está libre, se usa esa.
+ for(let guard=0;guard<rows.length;guard++){
+  const cur=rows.map(r=>r.start).filter(x=>x!==null&&x!==undefined);
+  const dupVals=[...new Set(cur.filter((x,i)=>cur.indexOf(x)!==i))];
+  if(!dupVals.length)break;
+  const free=[];for(let i=1;i<=rows.length;i++)if(!cur.includes(i))free.push(i);
+  let fixed=false;
+  for(const dv of dupVals)for(const r of rows.filter(x=>x.start===dv)){
+   const alt=(r._sc||[]).find(c=>c!==dv&&free.includes(c));
+   if(alt){r.start=alt;addWarn(r,"salida corregida por permutación");fixed=true;break}}
+  if(!fixed)break}
+ const starts=rows.map(r=>r.start).filter(x=>x!==null&&x!==undefined);
+ const dup=starts.filter((x,i)=>starts.indexOf(x)!==i);
+ const missing=rows.filter(r=>r.start===null||r.start===undefined);
+ const unused=[];for(let i=1;i<=rows.length;i++)if(!starts.includes(i))unused.push(i);
+ if(!dup.length&&missing.length&&missing.length===unused.length)
+  missing.forEach((r,i)=>{r.start=unused[i];addWarn(r,"salida deducida de los huecos")});
+ if(dup.length)rows.filter(r=>dup.includes(r.start)).forEach(r=>addWarn(r,"salida repetida, revisar"));
+ // Mejor vuelta plausible frente a la mediana del grupo.
+ const bests=rows.map(r=>{const m=String(r.best||"").match(/(\d+):(\d+)\.(\d+)/);
+  return m?+m[1]*60+ +m[2]+ +m[3]/1000:null}).filter(x=>x).sort((a,b)=>a-b);
+ if(bests.length>=5){const med=bests[Math.floor(bests.length/2)];
+  for(const r of rows){const m=String(r.best||"").match(/(\d+):(\d+)\.(\d+)/);
+   if(m&&Math.abs(+m[1]*60+ +m[2]+ +m[3]/1000-med)>15)addWarn(r,"mejor vuelta rara, revisar")}}
+ for(const r of rows){const falta=[];
+  if(r.start===null||r.start===undefined)falta.push("salida");
+  if(r.stops===null||r.stops===undefined)falta.push("paradas");
+  if(!r.best)falta.push("mejor vuelta");
+  if(!r.time)falta.push("tiempo/DNF");
+  if(falta.length)addWarn(r,"falta "+falta.join(", "))}
+ rows.forEach(r=>delete r._sc);return rows.sort((a,b)=>(a.pos||99)-(b.pos||99))}
 function preprocess(file,mode){return new Promise(res=>{const img=new Image();img.onload=()=>{
  const c=document.createElement("canvas");const scale=Math.min(2,2200/img.width);
  // Segunda pasada: recorte sin la columna POS ni el marco blanco de las filas
  // resaltadas (P1/P24), que hacían desaparecer esas filas del OCR, e inversión
  // suave a texto oscuro sobre fondo claro.
- const sx=mode==="full"?0:img.width*.06,sw=mode==="crop"?img.width*.91:mode==="name"?img.width*.49:img.width;
+ const sx=mode==="full"?0:img.width*.06,sw=mode==="name"?img.width*.49:mode==="full"?img.width:img.width*.91;
  c.width=sw*scale;c.height=img.height*scale;const x=c.getContext("2d");
  x.drawImage(img,sx,0,sw,img.height,0,0,c.width,c.height);
  const d=x.getImageData(0,0,c.width,c.height),p=d.data;
- for(let i=0;i<p.length;i+=4){let g=.299*p[i]+.587*p[i+1]+.114*p[i+2];
+ for(let i=0;i<p.length;i+=4){let g=mode==="color"?Math.max(p[i],p[i+1],p[i+2]):.299*p[i]+.587*p[i+1]+.114*p[i+2];
   g=mode!=="full"?Math.max(0,Math.min(255,255-(g-30)*255/170)):(g<110?0:g>170?255:(g-110)*255/60);
   p[i]=p[i+1]=p[i+2]=g}
  x.putImageData(d,0,0);c.toBlob(b=>res(b),"image/png")};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
@@ -1421,12 +1538,10 @@ async function readShots(kind,input){const files=[...input.files];if(!files.leng
  const st=$("#ocrStatus");if(st)st.textContent="Leyendo capturas en tu dispositivo… (la primera vez descarga el lector)";
  try{if(typeof Tesseract==="undefined")throw new Error("sin lector");
   const worker=await Tesseract.createWorker("eng");let all=[];
-  for(const f of files){for(const mode of ["full","crop","name"]){const blob=await preprocess(f,mode);const{data}=await worker.recognize(blob);
-   all=all.concat(parseOCR(data.text,kind))}const s2=$("#ocrStatus");if(s2)s2.textContent=`Leídas ${all.length} filas…`}
+  for(const f of files){for(const mode of ["full","crop","name","color"]){const blob=await preprocess(f,mode);const{data}=await worker.recognize(blob);
+   all=all.concat(parseOCR(data.text,kind,mode))}const s2=$("#ocrStatus");if(s2)s2.textContent=`Leídas ${all.length} filas…`}
   await worker.terminate();
-  const by={};for(const r of all){const cur=by[r.name];
-   if(!cur)by[r.name]={...r};
-   else{for(const k of["pos","time","dif","best","start","stops","pts","tyre"])if((!cur[k]&&r[k])||(k==="dif"&&String(r[k]).length>String(cur[k]||"").length))cur[k]=r[k]}}
+  const by={};for(const r of mergeOCR(all,kind))by[r.name]=r;
   if(kind==="q"){const toS=t=>{const m=String(t||"").match(/(\d+):(\d+)\.(\d+)/);return m?+m[1]*60+ +m[2]+ +m[3]/1000:null};
    const implied=Object.values(by).map(r=>{const t=toS(r.time),d=parseFloat(String(r.dif||"").slice(1));return t&&d?t-d:null}).filter(x=>x).sort((a,b)=>a-b);
    if(implied.length>=3){const leader=implied[Math.floor(implied.length/2)];
@@ -1437,7 +1552,7 @@ async function readShots(kind,input){const files=[...input.files];if(!files.leng
      const t2=toS(r.time);if(t2&&!r.dif&&t2>leader+0.02)r.dif="+"+(t2-leader).toFixed(3)}}}
   const rows=Object.values(by).sort((a,b)=>(a.pos||99)-(b.pos||99));
   fillDraft(kind,rows);
-  const s3=$("#ocrStatus");if(s3)s3.textContent=`${rows.length} pilotos leídos. Revisa y corrige lo que haga falta antes de guardar.`;
+  const rev=rows.filter(r=>r.warn);const s3=$("#ocrStatus");if(s3)s3.textContent=`${rows.length} pilotos leídos.`+(rev.length?` Revisa: ${rev.map(r=>r.name.split(" ").slice(-1)[0]+" ("+r.warn+")").join(" · ")}`:" Todo cuadra; revisa y guarda cuando quieras.");
  }catch(e){fillDraft(kind,[]);const s4=$("#ocrStatus");
   if(s4)s4.textContent="No se pudo leer (¿sin conexión la primera vez?). Rellena la tabla a mano: viene precargada con la parrilla, con la parrilla real precargada."}}
 function blankRows(kind){return gridPreload(draft?draft.season:S.calSeason).map(([name,team],i)=>kind==="q"
@@ -1466,7 +1581,7 @@ function fillDraft(kind,rows){if(!draft)draft=newDraft();
   base[idx]={...base[idx],...r,pos:idx+1}}
  const present=new Set(base.filter((b,i)=>used.has(i)).map(b=>b.name));
  const missing=gridPreload(draft.season).filter(([n])=>!present.has(n));
- base.forEach((b,i)=>{if(!used.has(i)&&missing.length){const[n,t]=missing.shift();b.name=n;b.team=t}});
+ base.forEach((b,i)=>{if(!used.has(i)){b.warn="sin leer en las capturas, revisar";if(missing.length){const[n,t]=missing.shift();b.name=n;b.team=t}}});
  draft[kind]=base;render()}
 function fillFromLast(){if(!draft)draft=newDraft();
  const last=lastGP2011()||GPS2010[GPS2010.length-1];
@@ -1481,9 +1596,9 @@ function editGP(i){const g=S.gps[i];if(!g)return;
 function editTable(kind){const rows=draft[kind];
  const cols=kind==="q"?["pos","name","team","tyre","time","dif"]:["pos","name","team","start","stops","best","time","pts"];
  const heads=kind==="q"?["Pos","Piloto","Equipo","Neum.","Tiempo","Dif"]:["Pos","Piloto","Equipo","Salida","Paradas","Mejor vuelta","Tiempo/DNF","Pts"];
- return `<div class="tscroll"><table class="editgrid"><tr>${heads.map(h=>`<th>${h}</th>`).join("")}<th></th></tr>
- ${rows.map((r,i)=>`<tr class="${String(r.name).includes("Sousa")?"me":""}">${cols.map(c=>`<td><input value="${esc(r[c])}" onchange="draft.${kind}[${i}].${c}=this.value" style="min-width:${c==="name"||c==="team"?"130px":"58px"}"></td>`).join("")}
- <td><button class="btn danger" title="Quitar fila" onclick="draft.${kind}.splice(${i},1);render()">×</button></td></tr>`).join("")}</table></div>
+ return `<div class="tscroll"><table class="editgrid"><tr>${heads.map(h=>`<th>${h}</th>`).join("")}<th></th><th></th></tr>
+ ${rows.map((r,i)=>`<tr class="${String(r.name).includes("Sousa")?"me":""}${r.warn?" warnrow":""}">${cols.map(c=>`<td><input value="${esc(r[c])}" onchange="draft.${kind}[${i}].${c}=this.value" style="min-width:${c==="name"||c==="team"?"130px":"58px"}"></td>`).join("")}
+ ${r.warn?`<td class="warnote">${esc(r.warn)}</td>`:"<td></td>"}<td><button class="btn danger" title="Quitar fila" onclick="draft.${kind}.splice(${i},1);render()">×</button></td></tr>`).join("")}</table></div>
  <button class="btn" style="margin-top:8px" onclick="addRow('${kind}')">+ Añadir fila</button>`}
 function addRow(kind){const n=draft[kind].length+1;
  draft[kind].push(kind==="q"?{pos:n,name:"",team:"",tyre:"S",time:"",dif:""}:{pos:n,name:"",team:"",start:n,stops:1,best:"",time:"",pts:0});render()}
@@ -1544,7 +1659,7 @@ resultados:'<path d="M5 20V10M12 20V4M19 20v-8"/>',mundial:'<circle cx="12" cy="
 calendario:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',mercado:'<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>',noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>',agente:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',add:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'};
 const VIEWS=[["historia","Historia"],["panel","Panel"],["resultados","Result."],["mundial","Mundial"],["calendario","Calend."],["noticias","Noticias"],["mercado","Mercado"],["agente","Agente"],["add","Añadir"]];
 function go(v){view=v;render();window.scrollTo(0,0);if(v==="noticias"&&(S.news||[]).some(n=>!n.read)){setTimeout(()=>{(S.news||[]).forEach(n=>n.read=1);save();const b=document.querySelector(".navbadge");if(b)b.remove()},1600)}}
-function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.10";
+function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.11";
  $("#nav").innerHTML=VIEWS.map(([k,n])=>`<button class="${view===k?"act":""}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${n}${k==="noticias"&&unreadNews()?`<span class="navbadge">${unreadNews()}</span>`:""}</button>`).join("");
  document.querySelectorAll("body>.weekbar").forEach(e=>e.remove());
  $("#app").innerHTML={historia:vHistoria,panel:vPanel,resultados:vResultados,mundial:vMundial,calendario:vCalendario,noticias:vNoticias,mercado:vMercado,agente:vAgente,add:vAdd}[view]();
