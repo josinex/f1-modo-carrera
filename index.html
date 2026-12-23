@@ -159,7 +159,11 @@ summary:hover{color:#fff}
 .speak .big{margin-top:9px}
 details.sugg{margin-top:10px}details.sugg summary{color:var(--mut);font-size:13.5px}
 .newscat{display:inline-block;padding:2px 9px;border-radius:99px;background:#232b37;color:#ffb199;font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;margin-right:6px}
-.newscat.Mercado{color:#ffd400}.newscat.Carrera{color:#7dd3fc}.newscat.Equipo{color:#86efac}.newscat.Prensa{color:#f0abfc}
+.newscat.Mercado{color:#ffd400}.newscat.Hitos{color:#ffd700;background:#3a2f10}
+.hitorow{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.hitorow:last-child{border-bottom:0}.hitorow b{font-size:15px}.hitorow .sub{display:block}
+.hitostar{color:#ffd700;font-size:17px;line-height:1.25;flex:0 0 auto}
+.hitopending{opacity:.55}.hitopending .hitostar{color:var(--mut)}.newscat.Carrera{color:#7dd3fc}.newscat.Equipo{color:#86efac}.newscat.Prensa{color:#f0abfc}
 .newsitem{border-left:3px solid #303a49;padding:7px 0 7px 13px;margin:14px 0;animation:enter .35s ease both}
 .newsitem.unread{border-left-color:var(--red)}
 .newsart{border-radius:12px;overflow:hidden;border:1px solid #303a49;margin:0 0 11px;background:#0b0e14;aspect-ratio:800/340}
@@ -383,7 +387,7 @@ const START_EVENT={id:"vacaciones",t:"Vacaciones tras Abu Dabi",b:"Abu Dabi ya e
 ["Desconectar de verdad",{mor:8,forma:-3},"Apagas el teléfono, vuelves a casa y duermes como no dormías desde febrero. Llegas a diciembre con la cabeza limpia."],
 ["Entrenar suave desde ya",{forma:6,mor:-2},"Gimnasio y cuello desde la primera semana. Tu preparador asiente: en Toro Rosso el listón físico sube."],
 ["Hablar cada día con tu representante",{conf:4,rep:2,mor:-2},"Repasáis cláusulas, calendario y estrategia de anuncio. Faenza percibe a un piloto serio y con las ideas claras."]]};
-function def(){return{version:18,teammate2011:"Jaime Alguersuari",seasonInfo:{2011:{objective:"",quotes:[]}},newsSeq:3,news:[{id:3,d:"2010-11-15",cat:"Mercado",t:"Toro Rosso tiene el contrato de Sousa listo para Faenza",b:"El paddock da por hecho el salto de Jose Ignacio Sousa a Scuderia Toro Rosso para 2011-2012, aunque aún no hay firma ni anuncio oficial. Williams sigue atento por si el acuerdo se tuerce.",read:0},{id:2,d:"2010-11-15",cat:"Prensa",t:"Sousa se despide de Hispania con un P15 en Abu Dabi",b:"El español cerró su debut saliendo P22 y acabando P15, su segundo mejor resultado tras el P13 de Mónaco. Sin puntos, pero ganando el duelo de carrera a Chandhok por 12-7.",read:0},{id:1,d:"2010-11-15",cat:"Paddock",t:"Button, campeón 2010 con 270 puntos",b:"Jenson Button cerró el Mundial por delante de Alonso (251) y Hamilton (233). McLaren se llevó también el de constructores con 503 puntos.",read:0}],date:"2010-11-15",week:0,driver:"Jose Ignacio Sousa",number:98,team:"Hispania Racing F1 Team",teammate:"Karun Chandhok",signed:false,objective:"",
+function def(){return{version:19,teammate2011:"Jaime Alguersuari",seasonInfo:{2011:{objective:"",quotes:[]}},newsSeq:3,news:[{id:3,d:"2010-11-15",cat:"Mercado",t:"Toro Rosso tiene el contrato de Sousa listo para Faenza",b:"El paddock da por hecho el salto de Jose Ignacio Sousa a Scuderia Toro Rosso para 2011-2012, aunque aún no hay firma ni anuncio oficial. Williams sigue atento por si el acuerdo se tuerce.",read:0},{id:2,d:"2010-11-15",cat:"Prensa",t:"Sousa se despide de Hispania con un P15 en Abu Dabi",b:"El español cerró su debut saliendo P22 y acabando P15, su segundo mejor resultado tras el P13 de Mónaco. Sin puntos, pero ganando el duelo de carrera a Chandhok por 12-7.",read:0},{id:1,d:"2010-11-15",cat:"Paddock",t:"Button, campeón 2010 con 270 puntos",b:"Jenson Button cerró el Mundial por delante de Alonso (251) y Hamilton (233). McLaren se llevó también el de constructores con 503 puntos.",read:0}],date:"2010-11-15",week:0,driver:"Jose Ignacio Sousa",number:98,team:"Hispania Racing F1 Team",teammate:"Karun Chandhok",signed:false,objective:"",
 statusLine:"Temporada 2010 cerrada · etapa Hispania terminada",nextStep:"Firmar con Toro Rosso en Faenza tras las vacaciones y preparar 2011",
 stats:{rep:42,mor:72,conf:55,forma:60},diary:[],event:JSON.parse(JSON.stringify(START_EVENT)),
 market:JSON.parse(JSON.stringify(MARKET0)),calSeason:2011,calEdits:{},skipped:[],cal:realCal(2011),
@@ -401,7 +405,7 @@ function migrate(old){
   d.cal=calForSeason(2011,d.calEdits);if(old.teammate2011&&old.teammate2011.trim())d.teammate2011=old.teammate2011;
   if(old.seasonInfo)d.seasonInfo=old.seasonInfo;return d}
  const d=def();const s=Object.assign(d,old);
- s.version=18;s.driver=old.driver||d.driver;s.number=old.number||98;
+ s.version=19;s.driver=old.driver||d.driver;s.number=old.number||98;
  s.teammate2011=(old.teammate2011&&old.teammate2011.trim())||"Jaime Alguersuari";
  s.seasonInfo=(old.seasonInfo&&typeof old.seasonInfo==="object")?old.seasonInfo:{};
  if(!s.seasonInfo[2011])s.seasonInfo[2011]={objective:old.objective||"",quotes:[]};s.objective=old.objective||"";
@@ -723,7 +727,7 @@ function speakPress(){const el=$("#pressTxt");const txt=el?el.value.trim():"";
  recordQuote(txt,r.intent);diary("Rueda de prensa · "+S.press.gp,"Sousa: «"+txt+"» — "+r.react);
  addNews(r.cat,r.head,"Tras el GP de "+S.press.gp+": «"+txt+"» "+r.react);
  S.press=null;save();render();toast(r.react)}
-/* ===== Noticias v1.12: relatos, roces y crónica inmersiva ===== */
+/* ===== Noticias v1.13: relatos, roces y crónica inmersiva ===== */
 function rngFrom(str){let h=hashTxt(String(str))||1;return()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296}}
 function pickR(rng,arr){return arr[Math.floor(rng()*arr.length)]}
 function shuffleR(rng,arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -1186,7 +1190,7 @@ function photoCredits(){
  <ul class="mut" style="line-height:1.55;padding-left:18px">${items}</ul></details>`;
 }
 
-function vNoticias(){photoWindow=[];const cats=["Todas","Paddock","Mercado","Prensa","Carrera","Equipo"];
+function vNoticias(){photoWindow=[];const cats=["Todas","Hitos","Paddock","Mercado","Prensa","Carrera","Equipo"];
  const list=(S.news||[]).filter(n=>(newsFilter==="Todas"||n.cat===newsFilter)&&(newsSeason===null||+String(n.d).slice(0,4)===newsSeason||(newsSeason===2011&&n.d<"2011-01-01")));
  return `<div class="card"><div class="phase">Actualidad · ${fmtD(S.date)}</div><h2>Noticias del paddock</h2>
  <p class="mut">Lo que se mueve en la F1 de tu historia, semana a semana: mercado, prensa, carreras, acontecimientos reales de cada año y reacciones a tus palabras.</p>
@@ -1317,7 +1321,7 @@ function vEspanoles(){photoWindow=[];
 
 function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
  let h=`<div class="card hero"><div class="phase">${esc(phase())}</div>
- <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.12</div>
+ <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.13</div>
  <h2 style="font-size:27px">${esc(S.driver)} <span class="tag">#${esc(S.number)}</span><span class="tag">${esc(S.team)}</span></h2>
  <div class="mut"><b>${esc(S.statusLine)}</b><br>Próximo paso: ${esc(S.nextStep)}<br>
  Compañero: ${esc(S.teammate)}${gp?` · Próximo GP: <b>${esc(gp.name)}</b> (${esc(gp.circuit)}, ${fmtD(gp.date)}) · <b>En ${wk} semana${wk===1?"":"s"}</b>`:" · Temporada completada"}${S.objective?`<br>Objetivo 2011: <b>${esc(S.objective)}</b>`:""}</div>
@@ -1377,6 +1381,88 @@ function sousaStats(){const gps=allGPs();let pts=0,dnf=0,bestR=null,bestQ=null;
  const season=S.gps.some(g=>(g.season||2011)===S.calSeason)?S.calSeason:(S.gps.length?Math.max(...S.gps.map(g=>g.season||2011)):2010);const[drivers]=standings(allGPs().filter(g=>g.season===season));
  const me=drivers.find(d=>d.name.includes("Sousa"));const pos=me?1+drivers.filter(d=>d.pts>me.pts).length:null;
  return{gp:gps.length,pts,dnf,bestR,bestQ,season,pos,seasonPts:me?me.pts:0}}
+
+/* ===== Hitos de carrera v1.13: derivados de los resultados guardados ===== */
+function gpDate(g){if(g.season>2010){const c=calForSeason(g.season,S.calEdits).find(x=>x.name===g.name);if(c&&c.date)return c.date}return ""}
+function milestones(){
+ const gps=allGPs().slice().sort((a,b)=>a.season-b.season||a.round-b.round);
+ const list=[];let count=0,bestQ=null,bestR=null;const seen={},teamPts={},histQ=[],histR=[];
+ for(const g of gps){
+  const me=g.r.find(x=>x[1].includes("Sousa")),meQ=g.q.find(x=>x[1].includes("Sousa"));
+  if(!me&&!meQ)continue;
+  const team=(me&&raceTeam(g,me))||(meQ&&meQ[2])||(g.season===2010?"Hispania Racing F1 Team":gridForSeason(g.season).sousaTeam);
+  const base={gp:g.name,season:g.season,date:gpDate(g),team,circuit:g.circuit||""};
+  const push=(id,label,detail)=>list.push(Object.assign({id,key:id+"|"+g.season+"|"+g.name,label,detail},base));
+  if(me){count++;
+   const pos=+me[0],pts=+me[6]||0,dnf=String(me[5]).toUpperCase()==="DNF";
+   if(count===1)push("debut","Debut en la Fórmula 1","Primer GP de Sousa, con "+team+", acabado en P"+pos+".");
+   if([25,50,100,150,200].includes(count))push("gp"+count,count+" grandes premios","Sousa alcanza los "+count+" GP en la Fórmula 1.");
+   if(!dnf&&(!bestR||pos<bestR.pos)){const prev=bestR;bestR={pos,gp:g.name,season:g.season,date:base.date,team};histR.push(bestR);
+    if(prev)push("mejorCarrera","Mejor carrera hasta la fecha: P"+pos,"Supera su anterior mejor resultado, el P"+prev.pos+" de "+prev.gp+" "+prev.season+".")}
+   if(pos<=10&&!seen.top10){seen.top10=1;push("top10","Primer top 10","Primera vez entre los diez primeros, con un P"+pos+".")}
+   if(pos<=3&&!seen.podio){seen.podio=1;push("podio","Primer podio","Sousa sube al podio por primera vez, P"+pos+" con "+team+".")}
+   if(pos===1&&!seen.victoria){seen.victoria=1;push("victoria","Primera victoria","Primera victoria de Sousa en la Fórmula 1, con "+team+".")}
+   if(pts>0&&!seen.puntos){seen.puntos=1;push("puntos","Primeros puntos en la Fórmula 1","Estrena su casillero con "+pts+" puntos (P"+pos+").")}
+   if(pts>0&&!teamPts[team]){teamPts[team]=1;push("puntosEquipo","Primeros puntos con "+team,"Primeros puntos de Sousa defendiendo los colores de "+team+" ("+pts+" puntos, P"+pos+").")}
+   const laps=g.r.map(x=>parseLap(x[4])).filter(t=>t!==null),myLap=parseLap(me[4]);
+   if(myLap!==null&&laps.length&&myLap<=Math.min(...laps)&&!seen.vueltaRapida){seen.vueltaRapida=1;push("vueltaRapida","Primera vuelta rápida","Vuelta rápida de carrera por primera vez ("+me[4]+").")}
+  }
+  if(meQ){const qp=+meQ[0];
+   if(qp===1&&!seen.pole){seen.pole=1;push("pole","Primera pole","Primera pole de Sousa, con "+team+".")}
+   if(!bestQ||qp<bestQ.pos){const prev=bestQ;bestQ={pos:qp,gp:g.name,season:g.season,date:base.date,team};histQ.push(bestQ);
+    if(prev)push("mejorQualy","Mejor clasificación hasta la fecha: P"+qp,"Supera su anterior mejor sábado, el P"+prev.pos+" de "+prev.gp+" "+prev.season+".")}}
+ }
+ const pending=[];
+ if(!seen.top10)pending.push("Primer top 10");
+ if(!seen.puntos)pending.push("Primeros puntos en la Fórmula 1");
+ if(!seen.podio)pending.push("Primer podio");
+ if(!seen.victoria)pending.push("Primera victoria");
+ if(!seen.pole)pending.push("Primera pole");
+ if(!seen.vueltaRapida)pending.push("Primera vuelta rápida");
+ const nextCount=[25,50,100,150,200].find(n=>count<n);
+ if(nextCount)pending.push(nextCount+" grandes premios (llevas "+count+")");
+ return{list,count,bestQ,bestR,histQ,histR,pending,seen}}
+function milestoneNews(gp,news){
+ if(!news.length)return null;
+ const team=gridForSeason(gp.season).sousaTeam;
+ const rng=rngFrom("hito|"+gp.season+"|"+gp.name+"|"+news.map(n=>n.id).join(","));
+ const main=news.find(n=>["victoria","podio","puntos","pole","vueltaRapida"].includes(n.id))||news[0];
+ const titles={
+  victoria:["¡Primera victoria de Sousa en la Fórmula 1!","Sousa gana en "+gp.name+": primera victoria"],
+  podio:["¡Primer podio de Sousa en la Fórmula 1!","Sousa se estrena en el podio en "+gp.name],
+  puntos:["¡Primeros puntos de Sousa en la Fórmula 1!","Sousa estrena su casillero en "+gp.name],
+  pole:["¡Primera pole de Sousa!","Sousa, poleman en "+gp.name],
+  vueltaRapida:["Primera vuelta rápida de Sousa","Sousa firma la vuelta rápida en "+gp.name],
+  top10:["Primer top 10 de Sousa","Sousa se mete entre los diez primeros en "+gp.name],
+  mejorCarrera:["El mejor domingo de Sousa hasta hoy","Sousa supera su mejor resultado en "+gp.name],
+  mejorQualy:["El mejor sábado de Sousa hasta hoy","Sousa supera su mejor clasificación en "+gp.name]};
+ const title=pickR(rng,titles[main.id]||["Hito para Sousa en "+gp.name]);
+ const intros=[
+  "Día para guardar en la vitrina. En "+gp.name+" "+gp.season+", Jose Ignacio Sousa ha sumado "+(news.length>1?news.length+" hitos de una tacada":"un hito nuevo")+" a su carrera con "+team+".",
+  "Hay resultados que valen más que los puntos que reparten. El de Sousa en "+gp.name+" "+gp.season+" es uno de ellos: "+(news.length>1?"varios hitos a la vez":"un hito nuevo")+" para su palmarés con "+team+".",
+  "La historia de Sousa da un paso más en "+gp.name+" "+gp.season+". Con "+team+", el español ha dejado "+(news.length>1?"varias marcas nuevas":"una marca nueva")+" para el recuerdo."];
+ const closings=[
+  "En el box lo celebraron como se celebran las primeras veces, y en el paddock ya hay quien pregunta hasta dónde puede llegar este chico con un coche mejor.",
+  "«Esto es solo el principio», dejó caer Sousa ante la prensa. Su equipo, que lo ha visto crecer desde el fondo de la parrilla, asiente sin disimular la sonrisa.",
+  "La afición española lo vivió como propio. Sousa, prudente, pidió calma: «A celebrarlo hoy y a trabajar mañana». El listón, eso sí, ya está más alto."];
+ const body=pickR(rng,intros)+"\n\n"+news.map(n=>"★ "+n.label+" — "+n.detail).join("\n")+"\n\n"+pickR(rng,closings);
+ const scene=["victoria","podio","puntos","top10"].includes(main.id)?"podio":main.id==="pole"||main.id==="mejorQualy"?"circuito":"batalla";
+ return addNews("Hitos",title,body,{scene,team,gp:gp.name,key:"hito:"+gp.season+":"+gp.name+":"+news.map(n=>n.id).join("-")})}
+function vitrinaCard(){
+ const m=milestones(),latest=m.list.slice(-3).reverse();
+ const row=h=>`<div class="hitorow"><span class="hitostar">★</span><div>${teamBadge(h.team,h.season)}<b>${esc(h.label)}</b>
+  <span class="sub">${esc(h.gp)} ${h.season}${h.date?" · "+fmtD(h.date):""} · ${esc(h.team)}</span>
+  <span class="mut">${esc(h.detail)}</span></div></div>`;
+ const hist=(arr,label)=>arr.length>1?`<p class="mut"><b>${label}:</b> ${arr.map(x=>"P"+x.pos+" ("+esc(x.gp)+" "+x.season+")").join(" → ")}</p>`:"";
+ return `<div class="card"><div class="phase">Palmarés · ${m.count} GP</div><h3>Vitrina de hitos</h3>
+ ${m.bestR||m.bestQ?`<p class="mut">${m.bestR?"Mejor carrera: <b>P"+m.bestR.pos+"</b> ("+esc(m.bestR.gp)+" "+m.bestR.season+")":""}${m.bestR&&m.bestQ?" · ":""}${m.bestQ?"Mejor clasificación: <b>P"+m.bestQ.pos+"</b> ("+esc(m.bestQ.gp)+" "+m.bestQ.season+")":""}</p>`:""}
+ ${latest.length?latest.map(row).join(""):`<p class="mut">Aún sin hitos: el primero llegará con tu primer GP.</p>`}
+ <details><summary>Ver todos los hitos (${m.list.length}) y los próximos</summary>
+ ${m.list.slice().reverse().map(row).join("")}
+ ${hist(m.histR,"Récord de carrera, paso a paso")}${hist(m.histQ,"Récord de clasificación, paso a paso")}
+ ${m.pending.length?`<h3 style="margin-top:14px">Por conseguir</h3>${m.pending.map(t=>`<div class="hitorow hitopending"><span class="hitostar">☆</span><div><b>${esc(t)}</b></div></div>`).join("")}`:""}
+ </details>
+ <p class="mut">Los hitos se detectan solos desde tus resultados, también los ya conseguidos. Cuando consigas uno nuevo saldrá en Noticias y se sumará aquí.</p></div>`}
 function miniMundial(){const season=panSeason===null?S.calSeason:panSeason;const[drivers]=standings(allGPs().filter(g=>g.season===season));
  const top=drivers.slice(0,5);const me=drivers.find(d=>d.name.includes("Sousa"));
  const rows=top.concat(me&&!top.includes(me)?[me]:[]);
@@ -1434,6 +1520,7 @@ function vPanel(){
  <p class="mut">Cada temporada tiene su apartado: 2010 queda archivada tal como estaba y ${S.calSeason} se actualiza según pasan las carreras y según lo que digas en Historia.</p>
  ${seasonSeg(season,"panSeasonSet")}</div>
  ${seasonPanelCard(season)}
+ ${vitrinaCard()}
  ${season>2010?gridCard(season):""}
  ${miniMundial()}
  ${logosCard(season)}
@@ -1443,7 +1530,7 @@ function vPanel(){
  <label class="btn" style="text-align:center;margin:0">Importar copia<input type="file" accept=".json,application/json" style="display:none" onchange="importCopy(this)"></label></div>
  <div class="checker"></div>
  <button class="btn danger" onclick="resetAll()">Reiniciar historia</button>
- <p class="mut">Versión instalable v1.12 · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock con fotografías reales libres de Wikimedia Commons que cambian con cada temporada · Escudos de escudería por temporada y logos importables solo en tu dispositivo · Calendario real 2011-2026 · Lector de capturas en el dispositivo. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
+ <p class="mut">Versión instalable v1.13 · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock con fotografías reales libres de Wikimedia Commons que cambian con cada temporada · Escudos de escudería por temporada y logos importables solo en tu dispositivo · Calendario real 2011-2026 · Lector de capturas en el dispositivo · Vitrina de hitos de carrera detectados desde tus resultados. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
 function panSeasonSet(y){panSeason=y;render()}
 function setTeammate2011(v){S.teammate2011=v.trim()||"Jaime Alguersuari";if(S.signed)S.teammate=S.teammate2011;save();render()}
 function resetAll(){if(confirm("¿Reiniciar la historia desde el 15 nov 2010? Se borrará tu progreso en este dispositivo.")){localStorage.removeItem("f1carrera-v1");load();draft=null;resOpen=null;save();render();toast("Historia reiniciada: 15 nov 2010")}}
@@ -1809,6 +1896,7 @@ function saveGP(){const errs=validateDraft();
  const r=[...draft.r].sort((a,b)=>+a.pos-+b.pos).map(x=>[String(x.pos),x.name,String(x.start??""),String(x.stops??""),x.best||"",x.time||"",String(+x.pts||0),x.team||""]);
  const gp={season:+draft.season||2011,round:+draft.round||S.gps.length+1,name:draft.name,circuit:draft.circuit||"",chron:draft.chron||"",q,r};
  const isEdit=draft.editIdx!==null&&draft.editIdx!==undefined&&!!S.gps[draft.editIdx];
+ const hitosAntes=new Set(milestones().list.map(h=>h.key));
  if(isEdit)S.gps[draft.editIdx]=gp;
  else{S.gps=S.gps.filter(g=>!(g.name===gp.name&&(g.season||2011)===gp.season));S.gps.push(gp)}
  const me=r.find(x=>x[1].includes("Sousa")),meQ=q.find(x=>x[1].includes("Sousa"));
@@ -1820,20 +1908,22 @@ function saveGP(){const errs=validateDraft();
  const chron=story.summary+(gp.chron?" "+gp.chron:"");
  if(!isEdit){diary("GP "+gp.name+" "+gp.season,chron+" "+story.body.split("\n\n").slice(1).join(" "));
  addNews("Carrera",story.title,story.body+(gp.chron?"\n\n"+gp.chron:""),{scene:story.dnf?"batalla":story.pos<=3?"podio":(story.start-story.pos>=3?"salida":"batalla"),team:gridForSeason(gp.season).sousaTeam,gp:gp.name,key:"gp:"+gp.season+":"+gp.name+":cronica"});
- story.extras.forEach((ex,i)=>addNews(ex.cat,ex.t,ex.b,{scene:ex.scene,team:ex.team,gp:gp.name,key:"gp:"+gp.season+":"+gp.name+":extra"+i}))}
+ story.extras.forEach((ex,i)=>addNews(ex.cat,ex.t,ex.b,{scene:ex.scene,team:ex.team,gp:gp.name,key:"gp:"+gp.season+":"+gp.name+":extra"+i}));
+ const nuevos=milestones().list.filter(h=>!hitosAntes.has(h.key)&&h.season===gp.season&&h.gp===gp.name);
+ if(nuevos.length){milestoneNews(gp,nuevos);diary("Hito en "+gp.name+" "+gp.season,nuevos.map(h=>h.label+". "+h.detail).join(" "));S._hitoToast=nuevos.map(h=>h.label).join(" · ")}else S._hitoToast=null}
  if(S.raceWeek===gp.name&&(S.raceSeason||S.calSeason)===gp.season){S.raceWeek=null;S.raceSeason=null}
  S.nextStep=nextGP()?`Preparar el GP de ${nextGP().name} (${nextGP().circuit})`:"Cerrar la temporada y preparar el invierno";
  S.press={gp:gp.name,chron,q:dnf?"Abandono hoy. ¿Qué ha pasado y qué aprendes para la próxima?":pos<=10?"¡Puntos! ¿Qué significa este resultado para ti y para el equipo?":pos<=16?"Cerca de los puntos. ¿Qué faltó hoy?":"Día duro. ¿Qué ha pasado y qué aprendes para la próxima?",
   opts:[["Agradecer al equipo y mirar a la próxima",{conf:5,rep:3}],["Ser ambicioso: quiero más",{rep:5,mor:3,conf:1}],["Asumir la culpa y trabajar",{conf:4,mor:-2}]]};
  if(!isEdit){apply(dnf?{mor:-3,conf:-1}:pos<=10?{rep:4,mor:5,conf:4,forma:2}:pos<=14?{rep:2,mor:2,conf:2}:pos<=18?{mor:1,conf:1}:{mor:-2});
  if(mateR&&!dnf)apply(pos<+mateR[0]?{conf:2,mor:2}:{mor:-1});
- maybeSpanishOpinion(true)}draft=null;thumbs.q=[];thumbs.r=[];save();go("historia");toast("GP guardado. Prensa opcional en Historia; puedes saltarla y seguir.")}
+ maybeSpanishOpinion(true)}draft=null;thumbs.q=[];thumbs.r=[];const ht=S._hitoToast;delete S._hitoToast;save();go("historia");toast(ht?"¡Hito! "+ht+". Está en Noticias y en tu vitrina del Panel.":"GP guardado. Prensa opcional en Historia; puedes saltarla y seguir.")}
 const ICONS={historia:'<path d="M4 19V5"/><path d="M4 5h13l-2.5 3.5L17 12H4"/>',panel:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',
 resultados:'<path d="M5 20V10M12 20V4M19 20v-8"/>',mundial:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',
 calendario:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',mercado:'<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>',noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>',agente:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',add:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'};
 const VIEWS=[["historia","Historia"],["panel","Panel"],["resultados","Result."],["mundial","Mundial"],["calendario","Calend."],["noticias","Noticias"],["mercado","Mercado"],["agente","Agente"],["add","Añadir"]];
 function go(v){view=v;render();window.scrollTo(0,0);if(v==="noticias"&&(S.news||[]).some(n=>!n.read)){setTimeout(()=>{(S.news||[]).forEach(n=>n.read=1);save();const b=document.querySelector(".navbadge");if(b)b.remove()},1600)}}
-function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.12";
+function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.13";
  $("#nav").innerHTML=VIEWS.map(([k,n])=>`<button class="${view===k?"act":""}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${n}${k==="noticias"&&unreadNews()?`<span class="navbadge">${unreadNews()}</span>`:""}</button>`).join("");
  document.querySelectorAll("body>.weekbar").forEach(e=>e.remove());
  $("#app").innerHTML={historia:vHistoria,panel:vPanel,resultados:vResultados,mundial:vMundial,calendario:vCalendario,noticias:vNoticias,mercado:vMercado,agente:vAgente,add:vAdd}[view]();
