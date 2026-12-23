@@ -76,6 +76,11 @@ tr.me td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .tbadge.sh-round{border-radius:999px}
 .tbadge img{width:100%;height:100%;object-fit:contain;background:rgba(255,255,255,.92)}
 .gridrow .tbadge{margin-right:2px}
+.previa .newsart{aspect-ratio:800/250;margin:10px 0}
+.previa .stat b{font-size:21px;overflow-wrap:anywhere}
+.objetivo{background:#10141b;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:11px 12px;margin-top:10px}
+.objetivo b{font-size:17px}
+@media(max-width:640px){.previa .newsart{aspect-ratio:800/320}}
 .logorow{display:flex;align-items:center;gap:10px;padding:8px 9px;border:1px solid var(--line);border-radius:11px;margin:7px 0;background:rgba(255,255,255,.025)}
 .logorow b{flex:1;min-width:0}
 .logorow .btn{padding:7px 10px;font-size:13px}
@@ -1319,13 +1324,110 @@ function vEspanoles(){photoWindow=[];
  ${list.length?list.slice(0,30).map(o=>`<div class="newsitem">${newsArt({cat:"Prensa",t:o.t,b:o.b,d:o.d,who:o.who,team:o.team,spanish:1})}<span class="newscat Prensa">${esc(o.who)}</span><span class="sub">${fmtD(o.d)} · ${esc(o.team)}</span><h3>${esc(o.t)}</h3><div class="mut">${esc(o.b)}</div></div>`).join("")
  :`<p class="mut">Aún no hay opiniones registradas. Aparecerán al pasar semanas y tras los GP.</p>`}`}
 
+/* ===== Previa del siguiente GP v1.15: derivada solo de calendario y resultados guardados =====
+   Objetivo: posición meta según la media de llegada de las últimas 3 carreras (DNF cuenta
+   como su posición, con tope P15), acotada por el nivel del equipo en la parrilla real
+   (top P1-P6, zona media P5-P10, cola P9-P15). Sin carreras, manda el nivel del equipo
+   (P5/P10/P14); sin puntos aún, estrenar el casillero (top 10, o top 12 en la cola);
+   en el top 3 del Mundial, defender el podio. Puntos meta = tabla PTS de esa posición. */
+function previaPhoto(gp){
+ const extra=[["canada|montreal|gilles","gilles"],["alemania|nurburgring|hockenheim","nurburgring"],
+  ["mexico|hermanos rodriguez","hermanos"],["las vegas","las vegas"],["madring|madrid","madring"]];
+ const txt=normTxt(gp.name+" "+gp.circuit);let circuitKey="";
+ for(const [pat,ck] of extra.concat(GP_CIRCUIT_KEYS)){if(new RegExp(pat).test(txt)){circuitKey=ck;break}}
+ if(!circuitKey)return null;
+ let best=null,bestSc=-1e9;
+ for(const [key,photo] of Object.entries(PHOTOS)){
+  const meta=photoMeta(key,photo);
+  if(!normTxt(meta.circuit).includes(circuitKey))continue;
+  let sc=100;
+  if(meta.scene==="circuito")sc+=40;else if(meta.scene==="paddock"||meta.scene==="salida")sc+=12;
+  if(S.calSeason>=meta.from&&S.calSeason<=meta.to)sc+=20;
+  else sc-=Math.min(24,Math.abs(S.calSeason-(S.calSeason<meta.from?meta.from:meta.to))*4);
+  if(!meta.teamKey)sc+=5;
+  if(sc>bestSc){bestSc=sc;best=photo}}
+ return best}
+function previaObjective(ctx){
+ const tier=ctx.teamIdx<=3?"top":ctx.teamIdx<=8?"mid":"back";
+ let targetPos,why;
+ if(!ctx.racesDone){targetPos=tier==="top"?5:tier==="mid"?10:14;
+  why="Sin carreras aún esta temporada: objetivo según el nivel de "+ctx.team+" en la parrilla real."}
+ else if(ctx.pts===0){targetPos=tier==="back"?12:10;
+  why="Aún sin puntos en "+ctx.season+": estrenar el casillero lo cambia todo."}
+ else{
+  const avg=ctx.recent.reduce((a,b)=>a+b,0)/ctx.recent.length;
+  const lo=tier==="top"?1:tier==="mid"?5:9,hi=tier==="top"?6:tier==="mid"?10:15;
+  targetPos=Math.max(lo,Math.min(hi,Math.round(avg)));
+  why="Media de llegada de tus últimas "+ctx.recent.length+" carreras: P"+avg.toFixed(1).replace(".",",")+", acotada por el nivel de "+ctx.team+"."}
+ if(ctx.pos&&ctx.pos<=3&&ctx.racesDone)targetPos=Math.min(targetPos,3);
+ const targetPts=targetPos<=10?PTS[targetPos-1]:0;
+ let rivalTxt="";
+ if(ctx.behind&&ctx.behindGap<=8)rivalTxt=" Defiende tu P"+ctx.pos+" ante "+ctx.behind.name+" (a "+ctx.behindGap+" pts).";
+ else if(ctx.ahead&&ctx.aheadGap<=12)rivalTxt=" Recorta a "+ctx.ahead.name+", que te lleva "+ctx.aheadGap+" pts.";
+ return{targetPos,targetPts,why:why+rivalTxt}}
+function previaCard(){
+ const season=S.calSeason,gp=nextGP(),grid=gridForSeason(season),mate=grid.teammate;
+ const seasonGps=allGPs().filter(g=>g.season===season);
+ const[drivers]=standings(seasonGps);
+ const me=drivers.find(d=>d.name.includes("Sousa"));
+ const pos=me?1+drivers.filter(d=>d.pts>me.pts).length:null;
+ const pts=me?me.pts:0;
+ const mateRow=drivers.find(d=>d.name===mate);
+ const matePts=mateRow?mateRow.pts:0;
+ const du=duelSeason(season,mate);
+ const mateSur=mate.split(" ").slice(-1)[0];
+ const duelHtml=du.n?`Q ${du.q}-${du.n-du.q} · R ${du.r}-${du.n-du.r}`:"Aún sin duelo";
+ const duelSub=du.n?`Puntos ${pts}-${matePts} a ${pts>=matePts?"tu favor":"favor de "+mateSur}`:"Empezará con la primera carrera";
+ if(!gp){
+  const nextSeason=season+1,nextFirst=calForSeason(nextSeason,S.calEdits)[0];
+  const photo=nextFirst?previaPhoto(nextFirst):null;
+  return `<div class="card previa"><div class="phase">Previa · cierre de temporada ${season}</div>
+  <h2>Temporada ${season} completada</h2>
+  ${photo?`<div class="newsart"><img src="${photo.src}" alt="Foto real: ${esc(nextFirst.name)} · ${esc(nextFirst.circuit)}" loading="lazy" decoding="async" onerror="this.parentNode.remove()">
+  <span class="phlabel">${esc(nextFirst.name)} · ${esc(nextFirst.circuit)} · ${nextSeason}</span>
+  <span class="phcredit">Foto: <a href="${photo.page}" target="_blank" rel="noopener">${esc(photo.credit)}</a> · ${esc(photo.license)} · Wikimedia Commons</span></div>`:""}
+  <div class="grid">
+  <div class="stat"><span>Mundial ${season} final</span><b>${pos?"P"+pos+" · ":""}${pts} pts</b><span>${seasonGps.length} GP registrados</span></div>
+  <div class="stat"><span>Duelo con ${esc(mateSur)}</span><b>${duelHtml}</b><span>${esc(duelSub)}</span></div></div>
+  <div class="objetivo"><span class="phase">Objetivo ahora</span><br>
+  <b>Cerrar el año y preparar ${nextSeason}</b>
+  <div class="mut">${nextFirst?"Primera cita de "+nextSeason+": <b>"+esc(nextFirst.name)+"</b> ("+esc(nextFirst.circuit)+", "+fmtD(nextFirst.date)+"), según el calendario real. ":""}Al pasar al nuevo año se cargará su calendario y parrilla reales, sin perder tu progreso.</div></div>
+  <div class="row" style="margin-top:10px"><button class="btn" onclick="go('mundial')">Mundial ${season}</button>
+  <button class="btn" onclick="go('calendario')">Calendario</button></div></div>`}
+ const round=S.cal.indexOf(gp)+1,total=S.cal.length,wk=weeksTo(gp);
+ const ahead=pos&&pos>1?drivers.filter(d=>d.pts>pts).slice(-1)[0]:null;
+ const behind=pos?drivers.filter(d=>d.pts<pts)[0]||null:null;
+ const recent=seasonGps.slice(-3).map(g=>{const r=g.r.find(x=>x[1].includes("Sousa"));return r?Math.min(15,+r[0]||15):15});
+ const obj=previaObjective({season,team:grid.sousaTeam,teamIdx:grid.teams.findIndex(t=>t[0]===grid.sousaTeam),
+  racesDone:seasonGps.length,pts,pos,recent,
+  ahead,aheadGap:ahead?ahead.pts-pts:null,behind,behindGap:behind?pts-behind.pts:null});
+ const photo=previaPhoto(gp);
+ const when=S.raceWeek===gp.name?"Semana de GP":S.date>gp.date?"Pendiente de registrar":wk===0?"Esta semana":"En "+wk+" semana"+(wk===1?"":"s");
+ const rivalSub=[ahead?"Delante: "+ahead.name+" (+"+(ahead.pts-pts)+")":null,
+  behind?"Detrás: "+behind.name+" (−"+(pts-behind.pts)+")":null].filter(Boolean).join(" · ");
+ return `<div class="card previa"><div class="phase">Previa · Ronda ${round} de ${total} · ${when}</div>
+ <h2>${esc(gp.name)} <span class="tag">${season}</span></h2>
+ <div class="mut"><b>${esc(gp.circuit)}</b> · ${fmtD(gp.date)} · ${esc(grid.sousaTeam)} con ${esc(mate)} de compañero</div>
+ ${photo?`<div class="newsart"><img src="${photo.src}" alt="Foto real: ${esc(gp.name)} · ${esc(gp.circuit)}" loading="lazy" decoding="async" onerror="this.parentNode.remove()">
+ <span class="phlabel">${esc(gp.name)} · ${esc(gp.circuit)} · ${season}</span>
+ <span class="phcredit">Foto: <a href="${photo.page}" target="_blank" rel="noopener">${esc(photo.credit)}</a> · ${esc(photo.license)} · Wikimedia Commons</span></div>`:""}
+ <div class="grid">
+ <div class="stat"><span>Mundial ${season}</span><b>${pos?"P"+pos+" · ":""}${pts} pts</b><span>${rivalSub?esc(rivalSub):seasonGps.length?seasonGps.length+" GP registrados":"Aún sin GP registrados"}</span></div>
+ <div class="stat"><span>Duelo con ${esc(mateSur)}</span><b>${duelHtml}</b><span>${esc(duelSub)}</span></div></div>
+ <div class="objetivo"><span class="phase">Objetivo en ${esc(gp.name)}</span><br>
+ <b>${obj.targetPts?"P"+obj.targetPos+" o mejor · "+obj.targetPts+"+ puntos":"P"+obj.targetPos+" o mejor · a las puertas de los puntos"}</b>
+ <div class="mut">${esc(obj.why)}</div></div>
+ <div class="row" style="margin-top:10px"><button class="btn" onclick="go('mundial')">Mundial</button>
+ <button class="btn" onclick="go('calendario')">Calendario</button></div></div>`}
+
 function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
  let h=`<div class="card hero"><div class="phase">${esc(phase())}</div>
- <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.14</div>
+ <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.15</div>
  <h2 style="font-size:27px">${esc(S.driver)} <span class="tag">#${esc(S.number)}</span><span class="tag">${esc(S.team)}</span></h2>
  <div class="mut"><b>${esc(S.statusLine)}</b><br>Próximo paso: ${esc(S.nextStep)}<br>
  Compañero: ${esc(S.teammate)}${gp?` · Próximo GP: <b>${esc(gp.name)}</b> (${esc(gp.circuit)}, ${fmtD(gp.date)}) · <b>En ${wk} semana${wk===1?"":"s"}</b>`:" · Temporada completada"}${S.objective?`<br>Objetivo 2011: <b>${esc(S.objective)}</b>`:""}</div>
  <div class="checker"></div>${statsCards()}</div>`;
+ h+=previaCard();
  if(S.press)h+=pressCard();
  else if(S.raceWeek){const g=S.cal.find(x=>x.name===S.raceWeek);
   h+=`<div class="card"><div class="phase">Semana de GP</div><h2>${esc(S.raceWeek)}${g?" · "+esc(g.circuit):""}</h2>
@@ -1346,10 +1448,9 @@ function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
   h+=`<div class="card"><div class="phase">${preSeason?"Comienzo de temporada "+S.calSeason:"Temporada "+S.calSeason+" en marcha"}</div>
   <h3>${preSeason?"Cuenta atrás: "+esc(first.name)+" en "+weeksTo(first)+" semanas":"A jugar: próximo GP y cómo vas"}</h3>
   <div class="grid">
-  <div class="stat"><span>Próximo GP</span><b style="font-size:17px">${gp?esc(gp.name):"—"}</b><span>${gp?esc(gp.circuit)+" · "+fmtD(gp.date):"Temporada completada"}</span></div>
   <div class="stat"><span>Equipo / compañero</span><b style="font-size:17px">${esc(S.team)}</b><span>${esc(grid.teammate)}</span></div>
-  <div class="stat"><span>Objetivo</span><b style="font-size:17px">${esc(S.objective||"Aún sin fijar")}</b><span>${S.signed?"Contrato firmado":"Firma pendiente en Faenza"}</span></div>
-  <div class="stat"><span>Puntos / Mundial</span><b>${st.pts}${st.pos?" · P"+st.pos:""}</b><span>${seasonGps.length} GP registrados · duelo carrera ${du.r}-${du.n-du.r}</span></div></div>
+  <div class="stat"><span>Objetivo temporada</span><b style="font-size:17px">${esc(S.objective||"Aún sin fijar")}</b><span>${S.signed?"Contrato firmado":"Firma pendiente en Faenza"}</span></div>
+  <div class="stat"><span>GP registrados</span><b>${seasonGps.length} / ${S.cal.length}</b><span>${gp?"Siguiente: "+esc(gp.name):"Temporada completada"}</span></div></div>
   ${latest.length?`<h3 style="margin-top:14px">Últimas noticias</h3>${latest.map((n,i)=>`<div class="news">${i===0?newsArt(n,1):""}<div class="sub">${fmtD(n.d)} · ${esc(n.cat)}</div><b>${esc(n.t)}</b><div class="mut">${esc(String(n.b).split("\n\n")[0])}</div></div>`).join("")}
   <button class="btn" onclick="go('noticias')">Ver todas las noticias</button>`:""}</div>`}
  h+=`<div class="cols"><div class="card"><h3>Parrilla real ${S.calSeason}</h3>
@@ -1530,7 +1631,7 @@ function vPanel(){
  <label class="btn" style="text-align:center;margin:0">Importar copia<input type="file" accept=".json,application/json" style="display:none" onchange="importCopy(this)"></label></div>
  <div class="checker"></div>
  <button class="btn danger" onclick="resetAll()">Reiniciar historia</button>
- <p class="mut">Versión instalable v1.14 · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock con fotografías reales libres de Wikimedia Commons que cambian con cada temporada · Escudos de escudería por temporada y logos importables solo en tu dispositivo · Calendario real 2011-2026 · Lector de capturas en el dispositivo · Vitrina de hitos de carrera detectados desde tus resultados. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
+ <p class="mut">Versión instalable v1.15 · Previa del siguiente GP en Historia (circuito y fecha reales, Mundial y rival cercano, duelo con tu compañero y objetivo de puntos calculados desde tus resultados) · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock con fotografías reales libres de Wikimedia Commons que cambian con cada temporada · Escudos de escudería por temporada y logos importables solo en tu dispositivo · Calendario real 2011-2026 · Lector de capturas en el dispositivo · Vitrina de hitos de carrera detectados desde tus resultados. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
 function panSeasonSet(y){panSeason=y;render()}
 function setTeammate2011(v){S.teammate2011=v.trim()||"Jaime Alguersuari";if(S.signed)S.teammate=S.teammate2011;save();render()}
 function resetAll(){if(confirm("¿Reiniciar la historia desde el 15 nov 2010? Se borrará tu progreso en este dispositivo.")){localStorage.removeItem("f1carrera-v1");load();draft=null;resOpen=null;save();render();toast("Historia reiniciada: 15 nov 2010")}}
@@ -1985,7 +2086,7 @@ resultados:'<path d="M5 20V10M12 20V4M19 20v-8"/>',mundial:'<circle cx="12" cy="
 calendario:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',mercado:'<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>',noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>',agente:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',add:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'};
 const VIEWS=[["historia","Historia"],["panel","Panel"],["resultados","Result."],["mundial","Mundial"],["calendario","Calend."],["noticias","Noticias"],["mercado","Mercado"],["agente","Agente"],["add","Añadir"]];
 function go(v){view=v;render();window.scrollTo(0,0);if(v==="noticias"&&(S.news||[]).some(n=>!n.read)){setTimeout(()=>{(S.news||[]).forEach(n=>n.read=1);save();const b=document.querySelector(".navbadge");if(b)b.remove()},1600)}}
-function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.14";
+function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.15";
  $("#nav").innerHTML=VIEWS.map(([k,n])=>`<button class="${view===k?"act":""}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${n}${k==="noticias"&&unreadNews()?`<span class="navbadge">${unreadNews()}</span>`:""}</button>`).join("");
  document.querySelectorAll("body>.weekbar").forEach(e=>e.remove());
  $("#app").innerHTML={historia:vHistoria,panel:vPanel,resultados:vResultados,mundial:vMundial,calendario:vCalendario,noticias:vNoticias,mercado:vMercado,agente:vAgente,add:vAdd}[view]();
