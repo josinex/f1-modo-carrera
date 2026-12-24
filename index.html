@@ -168,6 +168,12 @@ details.sugg{margin-top:10px}details.sugg summary{color:var(--mut);font-size:13.
 .hitorow{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
 .hitorow:last-child{border-bottom:0}.hitorow b{font-size:15px}.hitorow .sub{display:block}
 .hitostar{color:#ffd700;font-size:17px;line-height:1.25;flex:0 0 auto}
+.trajlegend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0 2px;font-size:13.5px}
+.trajlegend i{display:inline-block;width:22px;height:4px;border-radius:99px;vertical-align:middle;margin-right:6px}
+.trajdetail{background:#10141b;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:11px 12px;margin-top:8px;font-size:14px;line-height:1.55}
+.trajdetail b{color:#fff}
+svg.traj{width:100%;height:auto;display:block}
+svg.traj .hit{cursor:pointer}
 .hitopending{opacity:.55}.hitopending .hitostar{color:var(--mut)}.newscat.Carrera{color:#7dd3fc}.newscat.Equipo{color:#86efac}.newscat.Prensa{color:#f0abfc}
 .newsitem{border-left:3px solid #303a49;padding:7px 0 7px 13px;margin:14px 0;animation:enter .35s ease both}
 .newsitem.unread{border-left-color:var(--red)}
@@ -437,7 +443,7 @@ function migrate(old){
 function load(){try{S=migrate(JSON.parse(localStorage.getItem("f1carrera-v1")))}catch(e){S=def()}}
 function save(){try{localStorage.setItem("f1carrera-v1",JSON.stringify(S))}catch(e){}}
 load();ensureSeason();save();
-let view="historia",calViewSeason=null,calEdit=false,resSeason=null,resOpen=null,resTab="q",munSeason=null,munTab="pilotos",panSeason=null,merSeason=null,newsSeason=null,newsTab="todas",draft=null;const thumbs={q:[],r:[]};
+let view="historia",calViewSeason=null,calEdit=false,resSeason=null,resOpen=null,resTab="q",munSeason=null,munTab="pilotos",panSeason=null,trajSeason=null,trajSel=null,trajOpen=false,merSeason=null,newsSeason=null,newsTab="todas",draft=null;const thumbs={q:[],r:[]};
 const $=h=>document.querySelector(h);
 const esc=s=>String(s??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4200)}
@@ -1422,7 +1428,7 @@ function previaCard(){
 
 function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
  let h=`<div class="card hero"><div class="phase">${esc(phase())}</div>
- <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.15</div>
+ <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.16</div>
  <h2 style="font-size:27px">${esc(S.driver)} <span class="tag">#${esc(S.number)}</span><span class="tag">${esc(S.team)}</span></h2>
  <div class="mut"><b>${esc(S.statusLine)}</b><br>Próximo paso: ${esc(S.nextStep)}<br>
  Compañero: ${esc(S.teammate)}${gp?` · Próximo GP: <b>${esc(gp.name)}</b> (${esc(gp.circuit)}, ${fmtD(gp.date)}) · <b>En ${wk} semana${wk===1?"":"s"}</b>`:" · Temporada completada"}${S.objective?`<br>Objetivo 2011: <b>${esc(S.objective)}</b>`:""}</div>
@@ -1564,6 +1570,59 @@ function vitrinaCard(){
  ${m.pending.length?`<h3 style="margin-top:14px">Por conseguir</h3>${m.pending.map(t=>`<div class="hitorow hitopending"><span class="hitostar">☆</span><div><b>${esc(t)}</b></div></div>`).join("")}`:""}
  </details>
  <p class="mut">Los hitos se detectan solos desde tus resultados, también los ya conseguidos. Cuando consigas uno nuevo saldrá en Noticias y se sumará aquí.</p></div>`}
+
+/* ===== Trayectoria de puntos v1.16: derivada de los resultados guardados ===== */
+function trajData(season){
+ const mate=season===2010?"Karun Chandhok":gridForSeason(season).teammate;
+ const team=season===2010?"Hispania Racing F1 Team":gridForSeason(season).sousaTeam;
+ const gps=allGPs().filter(g=>g.season===season).slice().sort((a,b)=>a.round-b.round);
+ let a=0,b=0;const pts=gps.map(g=>{
+  const me=g.r.find(x=>x[1].includes("Sousa")),mt=g.r.find(x=>x[1]===mate);
+  const mp=me?+me[6]||0:0,tp=mt?+mt[6]||0:0;a+=mp;b+=tp;
+  return{name:g.name,round:g.round,mePos:me?+me[0]:null,mePts:mp,meAcum:a,meDnf:me?String(me[5]).toUpperCase()==="DNF":false,
+   matePos:mt?+mt[0]:null,matePts:tp,mateAcum:b,mateDnf:mt?String(mt[5]).toUpperCase()==="DNF":false}});
+ return{mate,team,pts}}
+function trajSeasonSet(y){trajSeason=y;trajSel=null;trajOpen=true;render()}
+function trajPick(i){trajSel=i;trajOpen=true;render()}
+function trayectoriaCard(){
+ const season=trajSeason===null?(panSeason===null?S.calSeason:panSeason):trajSeason;
+ const d=trajData(season),pts=d.pts;
+ const head=`<div class="card"><div class="phase">Puntos acumulados · ${season}${season===2010?" · archivo":season===S.calSeason?" · en curso":""}</div><h3>Trayectoria</h3>`;
+ if(!pts.length)return head+`<p class="mut">Aún sin GP registrados en ${season}: la curva empezará con la primera carrera.</p>
+ <details ${trajOpen?"open":""} ontoggle="trajOpen=this.open"><summary>Ver trayectoria por temporada</summary>${seasonSeg(season,"trajSeasonSet")}</details></div>`;
+ const sel=(trajSel===null||trajSel>=pts.length)?pts.length-1:trajSel;
+ const last=pts[pts.length-1],cur=pts[sel];
+ const maxV=Math.max(10,last.meAcum,last.mateAcum);
+ const yMax=Math.max(20,Math.ceil(maxV/10)*10);
+ const W=340,H=196,L=36,R=14,T=16,B=30,iw=W-L-R,ih=H-T-B;
+ const X=i=>pts.length===1?L+iw/2:L+iw*i/(pts.length-1);
+ const Y=v=>T+ih-(v/yMax)*ih;
+ const line=key=>pts.map((q,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(q[key]).toFixed(1)).join(" ");
+ const grid=[0,.25,.5,.75,1].map(f=>{const v=yMax*f,y=Y(v);
+  return `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#262d38" stroke-width="1"/><text x="${L-6}" y="${y+4}" fill="#9aa7b8" font-size="10.5" text-anchor="end">${Math.round(v)}</text>`}).join("");
+ const step=Math.max(1,Math.ceil(pts.length/7));
+ const xlab=pts.map((q,i)=>(i%step===0||i===pts.length-1)?`<text x="${X(i)}" y="${H-8}" fill="#9aa7b8" font-size="10.5" text-anchor="middle">${q.round}</text>`:"").join("");
+ const dots=(key,color)=>pts.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q[key])}" r="${i===sel?6:4}" fill="${color}" stroke="${i===sel?"#fff":"#0c0e12"}" stroke-width="${i===sel?2.5:1.5}"><title>${esc(q.name)} ${season}: ${q[key]} puntos acumulados</title></circle>`).join("");
+ const hits=pts.map((q,i)=>`<circle class="hit" cx="${X(i)}" cy="${(Y(q.meAcum)+Y(q.mateAcum))/2}" r="15" fill="transparent" onclick="trajPick(${i})"><title>${esc(q.name)} ${season}</title></circle>`).join("");
+ const posTxt=(pos,dnf)=>pos?"P"+pos+(dnf?" · DNF":""):"sin registro";
+ const bothZero=last.meAcum===0&&last.mateAcum===0;
+ return head+`
+ <p class="mut" style="margin:0">Sousa <b style="color:#fff">${last.meAcum} pts</b> · ${esc(d.mate.split(" ").slice(-1)[0])} <b style="color:#fff">${last.mateAcum} pts</b> tras ${pts.length} GP. Toca un punto para ver esa carrera.</p>
+ <details ${trajOpen?"open":""} ontoggle="trajOpen=this.open"><summary>Ver gráfico GP a GP</summary>
+ ${seasonSeg(season,"trajSeasonSet")}
+ <div class="trajlegend"><span><i style="background:#ff2e24"></i>${teamBadge(d.team,season)}<b>Sousa</b> · ${last.meAcum} pts</span>
+ <span><i style="background:#38bdf8"></i>${teamBadge(d.team,season)}<b>${esc(d.mate)}</b> · ${last.mateAcum} pts</span></div>
+ <svg class="traj" viewBox="0 0 ${W} ${H}" role="img" aria-label="Puntos acumulados de Sousa y ${esc(d.mate)} en ${season}">
+ ${grid}
+ <path d="${line("mateAcum")}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="${line("meAcum")}" fill="none" stroke="#ff2e24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+ ${dots("mateAcum","#38bdf8")}${dots("meAcum","#ff2e24")}${hits}${xlab}
+ <text x="${L}" y="${H-8}" fill="#5f6d80" font-size="10.5"></text></svg>
+ <p class="mut" style="margin:2px 0 0">Eje horizontal: ronda del GP · vertical: puntos acumulados.${bothZero?" Sin puntos todavía en "+season+": ambas curvas van a cero, tal como consta en tus resultados.":""}</p>
+ <div class="trajdetail"><b>${esc(cur.name)} ${season}</b> · ronda ${cur.round}<br>
+ Sousa: <b>${posTxt(cur.mePos,cur.meDnf)}</b> · +${cur.mePts} pts · acumulado <b>${cur.meAcum}</b><br>
+ ${esc(d.mate)}: <b>${posTxt(cur.matePos,cur.mateDnf)}</b> · +${cur.matePts} pts · acumulado <b>${cur.mateAcum}</b></div>
+ </details></div>`}
 function miniMundial(){const season=panSeason===null?S.calSeason:panSeason;const[drivers]=standings(allGPs().filter(g=>g.season===season));
  const top=drivers.slice(0,5);const me=drivers.find(d=>d.name.includes("Sousa"));
  const rows=top.concat(me&&!top.includes(me)?[me]:[]);
@@ -1622,6 +1681,7 @@ function vPanel(){
  ${seasonSeg(season,"panSeasonSet")}</div>
  ${seasonPanelCard(season)}
  ${vitrinaCard()}
+ ${trayectoriaCard()}
  ${season>2010?gridCard(season):""}
  ${miniMundial()}
  ${logosCard(season)}
@@ -1631,7 +1691,7 @@ function vPanel(){
  <label class="btn" style="text-align:center;margin:0">Importar copia<input type="file" accept=".json,application/json" style="display:none" onchange="importCopy(this)"></label></div>
  <div class="checker"></div>
  <button class="btn danger" onclick="resetAll()">Reiniciar historia</button>
- <p class="mut">Versión instalable v1.15 · Previa del siguiente GP en Historia (circuito y fecha reales, Mundial y rival cercano, duelo con tu compañero y objetivo de puntos calculados desde tus resultados) · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock con fotografías reales libres de Wikimedia Commons que cambian con cada temporada · Escudos de escudería por temporada y logos importables solo en tu dispositivo · Calendario real 2011-2026 · Lector de capturas en el dispositivo · Vitrina de hitos de carrera detectados desde tus resultados. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
+ <p class="mut">Versión instalable v1.16 · Trayectoria de puntos GP a GP frente a tu compañero en el Panel · Previa del siguiente GP en Historia (circuito y fecha reales, Mundial y rival cercano, duelo con tu compañero y objetivo de puntos calculados desde tus resultados) · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock con fotografías reales libres de Wikimedia Commons que cambian con cada temporada · Escudos de escudería por temporada y logos importables solo en tu dispositivo · Calendario real 2011-2026 · Lector de capturas en el dispositivo · Vitrina de hitos de carrera detectados desde tus resultados. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
 function panSeasonSet(y){panSeason=y;render()}
 function setTeammate2011(v){S.teammate2011=v.trim()||"Jaime Alguersuari";if(S.signed)S.teammate=S.teammate2011;save();render()}
 function resetAll(){if(confirm("¿Reiniciar la historia desde el 15 nov 2010? Se borrará tu progreso en este dispositivo.")){localStorage.removeItem("f1carrera-v1");load();draft=null;resOpen=null;save();render();toast("Historia reiniciada: 15 nov 2010")}}
@@ -2086,7 +2146,7 @@ resultados:'<path d="M5 20V10M12 20V4M19 20v-8"/>',mundial:'<circle cx="12" cy="
 calendario:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',mercado:'<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>',noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>',agente:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',add:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'};
 const VIEWS=[["historia","Historia"],["panel","Panel"],["resultados","Result."],["mundial","Mundial"],["calendario","Calend."],["noticias","Noticias"],["mercado","Mercado"],["agente","Agente"],["add","Añadir"]];
 function go(v){view=v;render();window.scrollTo(0,0);if(v==="noticias"&&(S.news||[]).some(n=>!n.read)){setTimeout(()=>{(S.news||[]).forEach(n=>n.read=1);save();const b=document.querySelector(".navbadge");if(b)b.remove()},1600)}}
-function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.15";
+function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.16";
  $("#nav").innerHTML=VIEWS.map(([k,n])=>`<button class="${view===k?"act":""}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${n}${k==="noticias"&&unreadNews()?`<span class="navbadge">${unreadNews()}</span>`:""}</button>`).join("");
  document.querySelectorAll("body>.weekbar").forEach(e=>e.remove());
  $("#app").innerHTML={historia:vHistoria,panel:vPanel,resultados:vResultados,mundial:vMundial,calendario:vCalendario,noticias:vNoticias,mercado:vMercado,agente:vAgente,add:vAdd}[view]();
