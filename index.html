@@ -1428,7 +1428,7 @@ function previaCard(){
 
 function vHistoria(){const gp=nextGP(),wk=weeksTo(gp);
  let h=`<div class="card hero"><div class="phase">${esc(phase())}</div>
- <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.16</div>
+ <div class="sub">${fmtD(S.date)} · Semana ${S.week} · v1.17</div>
  <h2 style="font-size:27px">${esc(S.driver)} <span class="tag">#${esc(S.number)}</span><span class="tag">${esc(S.team)}</span></h2>
  <div class="mut"><b>${esc(S.statusLine)}</b><br>Próximo paso: ${esc(S.nextStep)}<br>
  Compañero: ${esc(S.teammate)}${gp?` · Próximo GP: <b>${esc(gp.name)}</b> (${esc(gp.circuit)}, ${fmtD(gp.date)}) · <b>En ${wk} semana${wk===1?"":"s"}</b>`:" · Temporada completada"}${S.objective?`<br>Objetivo 2011: <b>${esc(S.objective)}</b>`:""}</div>
@@ -1691,7 +1691,7 @@ function vPanel(){
  <label class="btn" style="text-align:center;margin:0">Importar copia<input type="file" accept=".json,application/json" style="display:none" onchange="importCopy(this)"></label></div>
  <div class="checker"></div>
  <button class="btn danger" onclick="resetAll()">Reiniciar historia</button>
- <p class="mut">Versión instalable v1.16 · Trayectoria de puntos GP a GP frente a tu compañero en el Panel · Previa del siguiente GP en Historia (circuito y fecha reales, Mundial y rival cercano, duelo con tu compañero y objetivo de puntos calculados desde tus resultados) · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock con fotografías reales libres de Wikimedia Commons que cambian con cada temporada · Escudos de escudería por temporada y logos importables solo en tu dispositivo · Calendario real 2011-2026 · Lector de capturas en el dispositivo · Vitrina de hitos de carrera detectados desde tus resultados. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
+ <p class="mut">Versión instalable v1.17 · Trayectoria de puntos GP a GP frente a tu compañero en el Panel · Previa del siguiente GP en Historia (circuito y fecha reales, Mundial y rival cercano, duelo con tu compañero y objetivo de puntos calculados desde tus resultados) · Paneles por temporada (2010 archivada) · Parrilla y acontecimientos reales de cada año · Agente para hablar cuando quieras · Opiniones de los españoles · Ritmo ligero: elecciones solo en momentos importantes · Habla como Sousa con texto libre · Noticias del paddock con fotografías reales libres de Wikimedia Commons que cambian con cada temporada · Escudos de escudería por temporada y logos importables solo en tu dispositivo · Calendario real 2011-2026 · Lector de capturas en el dispositivo · Vitrina de hitos de carrera detectados desde tus resultados. Únicas diferencias con el espacio Muse: el lector OCR en el dispositivo y los datos guardados en cada dispositivo.</p></div>`}
 function panSeasonSet(y){panSeason=y;render()}
 function setTeammate2011(v){S.teammate2011=v.trim()||"Jaime Alguersuari";if(S.signed)S.teammate=S.teammate2011;save();render()}
 function resetAll(){if(confirm("¿Reiniciar la historia desde el 15 nov 2010? Se borrará tu progreso en este dispositivo.")){localStorage.removeItem("f1carrera-v1");load();draft=null;resOpen=null;save();render();toast("Historia reiniciada: 15 nov 2010")}}
@@ -1820,7 +1820,10 @@ function parseRaceRow(line,m,mode){
  const lapM=line.match(/\+\s*(\d{1,2})\s*[lI]?\s*vueltas?\b/i);
  const laps=lapM?("+"+(+lapM[1])+" vuelta"+(+lapM[1]>1?"s":"")):"";
  const diffM=line.match(/\+\s*(?:(\d{1,2})[:;.])?(\d{1,2})[,:;.](\d{3})/);
- const dif=diffM?fmtDiff(diffM[1],diffM[2],diffM[3]):"";
+ // Diferencia compacta sin coma («+5913», «+33110», «+0421»): sin esto la
+ // fila queda sin clave de orden y el merge la coloca donde no toca.
+ const diffC=diffM?null:line.match(/\+\s*(\d{1,2})(\d{3})(?!\d)/);
+ const dif=diffM?fmtDiff(diffM[1],diffM[2],diffM[3]):diffC?fmtDiff(null,String(+diffC[1]),diffC[2]):"";
  let best="",total="";
  const timeRe=/(\d{1,2})[:;.][.:;,]?(\d{2})[,:;.](\d{3})|(\d{1,2})[:;.](\d{2})(\d{3})(?!\d)|(?<![\d:;.])(\d)(\d{2})[,:;.](\d{3})(?!\d)|(?<![\d:;.])(\d)(\d{2})(\d{3})(?!\d)/g;
  for(const t of line.matchAll(timeRe)){
@@ -1829,6 +1832,10 @@ function parseRaceRow(line,m,mode){
   if(+ss>59)continue;
   const val=mm+":"+ss+"."+ms;
   if(mm>=5){if(!total)total=val}else if(!best)best=val}
+ // Tiempo total del ganador compacto sin separadores («3257526» = 32:57.526):
+ // la fila resaltada del ganador solo sale en la pasada crop y así se perdía.
+ if(!total){const ct=line.match(/(?<![\d+])(\d{2})(\d{2})(\d{3})(?!\d)/);
+  if(ct&&+ct[1]>=5&&+ct[2]<=59)total=ct[1]+":"+ct[2]+"."+ct[3]}
  const sp=surnamePos(line,m[0]);
  const pre=sp>0?line.slice(0,sp):"",post=sp>0?line.slice(sp):line;
  let pos=null;
@@ -1836,7 +1843,7 @@ function parseRaceRow(line,m,mode){
  // captura un dígito del nombre/tiempo como si fuera la posición.
  if(mode==="full"){const pm=line.trim().match(/^[^\dA-Za-zÀ-ÿ]*(\d{1,2})(?!\d)/);
   if(pm&&+pm[1]>=1&&+pm[1]<=30)pos=+pm[1]}
- const clean=post.replace(timeRe," ").replace(/\+\s*(?:\d{1,2}[:;.])?\d{1,2}[,:;.]\d{3}/g," ").replace(/\+\s*\d{1,2}\s*[lI]?\s*vueltas?\b/gi," ").replace(/\d+[:;.]\d+[,:;.]\d{3}/g," ").replace(/\b\d{5,}\b/g," ").replace(/\bDNF\b/gi," ");
+ const clean=post.replace(timeRe," ").replace(/\+\s*(?:\d{1,2}[:;.])?\d{1,2}[,:;.]\d{3}/g," ").replace(/\+\s*\d{1,2}\d{3}(?!\d)/g," ").replace(/\+\s*\d{1,2}\s*[lI]?\s*vueltas?\b/gi," ").replace(/\d+[:;.]\d+[,:;.]\d{3}/g," ").replace(/\b\d{5,}\b/g," ").replace(/\bDNF\b/gi," ");
  let ints=[...clean.matchAll(/(?<!\d)(\d{1,2})(?!\d)/g)].map(x=>+x[1]);
  while(ints.length>1&&ints[0]===0)ints.shift();
  let start=null,stops=null,pts=null;
@@ -1878,8 +1885,9 @@ function parseOCR(text,kind,mode){const rows={};let ord=0;
   rows[name]={ord:ord++,pos,name,team,tyre:tyreM?tyreM[1]:"",time:times[0]||"",dif,mode:mode||"full"}}
  return Object.values(rows)}
 function voteField(cands,key){const tally={};
- if((key==="pts"||key==="pos")&&cands.some(r=>r.mode==="full"&&r[key]!==null&&r[key]!==undefined&&r[key]!==""))
-  cands=cands.filter(r=>r.mode==="full");
+ // Posición y puntos solo de la pasada full (la crop truncaba el 25 del
+ // ganador a «2»); si full no leyó la fila, los puntos salen de la posición.
+ if(key==="pts"||key==="pos")cands=cands.filter(r=>r.mode==="full");
  // La salida se lee mejor en la pasada name (solo piloto+salida); el resto,
  // full primero y color antes que crop (la vuelta morada solo sale en color).
  const prio=key==="start"?{name:0,full:1,crop:2,color:3}:{full:0,color:1,crop:2,name:3};
@@ -1946,7 +1954,10 @@ function mergeOCR(all,kind){const groups={};
    else{r.pts=exp;addWarn(r,"puntos corregidos según posición")}}}
  // Salidas: deben ser una permutación; lo que falta se deduce de los huecos.
  for(const r of rows){const cands=all.filter(x=>x.name===r.name&&x.start!==null&&x.start!==undefined).map(x=>x.start);
-  r._sc=[...new Set(cands)]}
+  r._sc=[...new Set(cands)];
+  // Salida «fuerte»: leída en full/name. La de crop/color puede ser el nº de
+  // paradas ocupando el sitio de una salida mal leída («4»→«a», paradas=1).
+  r._strong=all.some(x=>x.name===r.name&&x.start===r.start&&(x.mode==="full"||x.mode==="name"))}
  // Duplicadas: si un piloto tenía otra salida candidata que está libre, se usa esa.
  for(let guard=0;guard<rows.length;guard++){
   const cur=rows.map(r=>r.start).filter(x=>x!==null&&x!==undefined);
@@ -1957,6 +1968,19 @@ function mergeOCR(all,kind){const groups={};
   for(const dv of dupVals)for(const r of rows.filter(x=>x.start===dv)){
    const alt=(r._sc||[]).find(c=>c!==dv&&free.includes(c));
    if(alt){r.start=alt;addWarn(r,"salida corregida por permutación");fixed=true;break}}
+  if(!fixed)break}
+ // Duplicada con un solo dueño débil y hueco libre: el débil cede al hueco
+ // (la permutación lo fuerza), en ámbar.
+ for(let guard=0;guard<rows.length;guard++){
+  const cur=rows.map(r=>r.start).filter(x=>x!==null&&x!==undefined);
+  const dupVals=[...new Set(cur.filter((x,i)=>cur.indexOf(x)!==i))];
+  if(!dupVals.length)break;
+  const free=[];for(let i=1;i<=rows.length;i++)if(!cur.includes(i))free.push(i);
+  let fixed=false;
+  for(const dv of dupVals){const holders=rows.filter(x=>x.start===dv);
+   const weak=holders.filter(x=>!x._strong);
+   if(weak.length===1&&holders.length-weak.length>=1&&free.length){
+    weak[0].start=free[0];addWarn(weak[0],"salida deducida por permutación, revisar");fixed=true;break}}
   if(!fixed)break}
  const starts=rows.map(r=>r.start).filter(x=>x!==null&&x!==undefined);
  const dup=starts.filter((x,i)=>starts.indexOf(x)!==i);
@@ -1977,7 +2001,7 @@ function mergeOCR(all,kind){const groups={};
   if(!r.best)falta.push("mejor vuelta");
   if(!r.time)falta.push("tiempo/DNF");
   if(falta.length)addWarn(r,"falta "+falta.join(", "))}
- rows.forEach(r=>delete r._sc);return rows.sort((a,b)=>(a.pos||99)-(b.pos||99))}
+ rows.forEach(r=>{delete r._sc;delete r._strong});return rows.sort((a,b)=>(a.pos||99)-(b.pos||99))}
 function preprocess(file,mode){return new Promise(res=>{const img=new Image();img.onload=()=>{
  const c=document.createElement("canvas");const scale=Math.min(2,2200/img.width);
  // Segunda pasada: recorte sin la columna POS ni el marco blanco de las filas
@@ -2146,7 +2170,7 @@ resultados:'<path d="M5 20V10M12 20V4M19 20v-8"/>',mundial:'<circle cx="12" cy="
 calendario:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',mercado:'<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>',noticias:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>',agente:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',add:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'};
 const VIEWS=[["historia","Historia"],["panel","Panel"],["resultados","Result."],["mundial","Mundial"],["calendario","Calend."],["noticias","Noticias"],["mercado","Mercado"],["agente","Agente"],["add","Añadir"]];
 function go(v){view=v;render();window.scrollTo(0,0);if(v==="noticias"&&(S.news||[]).some(n=>!n.read)){setTimeout(()=>{(S.news||[]).forEach(n=>n.read=1);save();const b=document.querySelector(".navbadge");if(b)b.remove()},1600)}}
-function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.16";
+function render(){document.body.dataset.view=view;$("#hsub").textContent="Semana "+S.week+" · "+fmtD(S.date).replace(/ de \d{4}$/,"")+" · v1.17";
  $("#nav").innerHTML=VIEWS.map(([k,n])=>`<button class="${view===k?"act":""}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${n}${k==="noticias"&&unreadNews()?`<span class="navbadge">${unreadNews()}</span>`:""}</button>`).join("");
  document.querySelectorAll("body>.weekbar").forEach(e=>e.remove());
  $("#app").innerHTML={historia:vHistoria,panel:vPanel,resultados:vResultados,mundial:vMundial,calendario:vCalendario,noticias:vNoticias,mercado:vMercado,agente:vAgente,add:vAdd}[view]();
